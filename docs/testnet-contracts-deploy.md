@@ -150,6 +150,7 @@ NEXT_PUBLIC_SOLANA_RPC=https://api.devnet.solana.com
 ## Related
 
 - Deploy scripts: `scripts/deploy-bsc-testnet.sh` · `scripts/smoke-bsc-testnet.sh` · `scripts/deploy-solana-devnet.sh` · `scripts/e2e-solana-devnet.sh`
+- Demo seed data: [`testnet-seed-data.md`](testnet-seed-data.md) · `scripts/seed-bsc-testnet-demo.sh` · `scripts/seed-solana-devnet-demo.ts`
 - Full-path E2E: `scripts/e2e-bsc-testnet.sh` · `scripts/e2e-solana-testnet-full.sh` · report [`testnet-full-e2e.md`](testnet-full-e2e.md)
 - Keeper ops: [`keeper-testnet-ops.md`](keeper-testnet-ops.md)
 - Frontend testnet: [`frontend-testnet.md`](frontend-testnet.md) · template [`web/.env.example`](../web/.env.example)
