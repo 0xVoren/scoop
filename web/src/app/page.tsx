@@ -87,7 +87,7 @@ export default function HomePage() {
             </p>
           )}
 
-          {isLoading && (
+          {isLoading && raffles.length === 0 && (
             <div
               className="skeleton-grid"
               role="status"
@@ -158,7 +158,7 @@ export default function HomePage() {
             </div>
           )}
 
-          {family === 'solana' && !isLoading && settled.length > 0 && (
+          {family === 'solana' && settled.length > 0 && (
             <section className="me-sect archive-sect" id="archive">
               <h2 className="me-sect-h">{t('homeArchiveTitle')}</h2>
               <p className="muted small archive-lead">{t('homeArchiveLead')}</p>

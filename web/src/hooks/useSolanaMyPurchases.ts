@@ -1,7 +1,7 @@
 'use client'
 
 import { useConnection, useWallet } from '@solana/wallet-adapter-react'
-import { useQuery } from '@tanstack/react-query'
+import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { useMemo } from 'react'
 import { type EvmRaffleView, fromRaffleReadModel } from '@/chain/adapters/evm'
 import { solanaProgramId } from '@/chain/env'
@@ -41,6 +41,8 @@ export function useSolanaMyPurchases() {
     queryKey: ['solana-my-purchases', pid, address],
     enabled: Boolean(address),
     queryFn: () => listSolanaPurchasesForBuyer(connection, pid, address!),
+    placeholderData: keepPreviousData,
+    staleTime: 15_000,
   })
 
   const purchases = useMemo(() => {
@@ -86,7 +88,7 @@ export function useSolanaMyPurchases() {
     purchases,
     actionable,
     history,
-    isLoading: Boolean(address) && q.isLoading,
+    isLoading: Boolean(address) && q.isLoading && purchases.length === 0,
     refetch: q.refetch,
     address,
     gpaFailed: q.data?.gpaFailed ?? false,

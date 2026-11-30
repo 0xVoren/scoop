@@ -2,8 +2,8 @@
 
 import { useConnection } from '@solana/wallet-adapter-react'
 import { PublicKey } from '@solana/web3.js'
-import { useQuery } from '@tanstack/react-query'
-import { useMemo } from 'react'
+import { keepPreviousData, useQuery } from '@tanstack/react-query'
+import { useMemo, useRef } from 'react'
 import { type EvmRaffleView, fromRaffleReadModel } from '@/chain/adapters/evm'
 import { solanaProgramId } from '@/chain/env'
 import { DEFAULT_PROGRAM_ID } from '@/chain/solana/constants'
@@ -111,16 +111,28 @@ function toListed(m: Parameters<typeof fromRaffleReadModel>[0]): ListedSolanaRaf
 export function useSolanaRaffleList() {
   const { connection } = useConnection()
   const pid = programId()
+  const prevListedRef = useRef<ListedSolanaRaffle[]>([])
 
   const q = useQuery({
     queryKey: ['solana-raffle-list', pid],
     queryFn: () => listSolanaRaffles(connection, pid),
+    placeholderData: keepPreviousData,
+    staleTime: 15_000,
+    // Gentle poll — never clear prior rows (placeholderData + prevListedRef).
+    refetchInterval: 30_000,
+    refetchOnWindowFocus: true,
   })
 
   const listed = useMemo(() => {
-    if (!q.data) return [] as ListedSolanaRaffle[]
-    return q.data.raffles.map(toListed)
-  }, [q.data])
+    if (!q.data) return prevListedRef.current
+    const next = q.data.raffles.map(toListed)
+    // Keep previous paint if a background refetch / GPA fallback briefly returns empty.
+    if (next.length === 0 && prevListedRef.current.length > 0 && q.isFetching) {
+      return prevListedRef.current
+    }
+    prevListedRef.current = next
+    return next
+  }, [q.data, q.isFetching])
 
   const raffles = useMemo(() => sortByMarketplace(listed, { activeOnly: true }), [listed])
 
@@ -140,7 +152,7 @@ export function useSolanaRaffleList() {
   return {
     raffles,
     settled,
-    isLoading: q.isLoading,
+    isLoading: q.isLoading && raffles.length === 0 && settled.length === 0,
     isFetching: q.isFetching,
     refetch: q.refetch,
     nextId,
@@ -165,6 +177,8 @@ export function useSolanaCreatorOrders(creator: string | undefined) {
     queryKey: ['solana-creator-raffles', pid, creator],
     enabled,
     queryFn: () => listSolanaRafflesByCreator(connection, pid, creator!),
+    placeholderData: keepPreviousData,
+    staleTime: 15_000,
   })
 
   const cards = useMemo(() => {
@@ -185,7 +199,7 @@ export function useSolanaCreatorOrders(creator: string | undefined) {
     count: cards.length,
     active,
     settled,
-    isLoading: enabled && q.isLoading,
+    isLoading: enabled && q.isLoading && cards.length === 0,
     isFetching: q.isFetching,
     canLoadMore: false,
     loadMore: () => {},
@@ -204,6 +218,8 @@ export function useSolanaTokenOrders(prizeMint: string | undefined) {
     queryKey: ['solana-token-raffles', pid, prizeMint],
     enabled,
     queryFn: () => listSolanaRafflesByPrizeMint(connection, pid, prizeMint!),
+    placeholderData: keepPreviousData,
+    staleTime: 15_000,
   })
 
   const cards = useMemo(() => {
@@ -214,7 +230,7 @@ export function useSolanaTokenOrders(prizeMint: string | undefined) {
   return {
     count: cards.length,
     cards,
-    isLoading: enabled && q.isLoading,
+    isLoading: enabled && q.isLoading && cards.length === 0,
     isFetching: q.isFetching,
     canLoadMore: false,
     loadMore: () => {},
