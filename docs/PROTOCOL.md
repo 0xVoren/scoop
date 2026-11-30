@@ -35,7 +35,8 @@ Externally verifiable formula (both chains):
 
 - Anyone may `draw` / `drawMany`. Optional **keeper** polls pending and calls draw; FE may ping `NEXT_PUBLIC_KEEPER_URL/trigger`.
 - **No clamp to “current head”.** If the anchored hash aged out of the chain window (~256 blocks / ~512 SlotHashes), `draw` reverts (`DrawEntropyExpired`) and buyers/creator use `refund` / `recoverPrize` (SoldOut → Expired, pending dequeued).
-- Threat model: permissionless callers cannot abort-and-retry for a friendlier head hash (Galxe-style MEV) because entropy is fixed to `eligible`.
+- Threat model: permissionless callers cannot abort-and-retry for a friendlier head hash (Galxe-style MEV) because entropy is fixed to `eligible`. **Residual (mainnet gate):** BSC proposers may still grind `blockhash(eligible)` within the delay window — see [`security-checklist-mainnet.md`](security-checklist-mainnet.md) §7; VRF not in this product pass.
+- **Solana PendingDraws capacity:** account sized at `initialize` for 64 pending ids (`INIT_RESERVE`); no resize ix yet — concurrent sell-outs beyond allocated space fail enqueue (track before scale).
 
 ## Supported assets
 

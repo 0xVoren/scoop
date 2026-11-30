@@ -19,9 +19,12 @@ pub fn handler(ctx: Context<ClaimProceeds>) -> Result<()> {
 
     raffle.proceeds_claimed = true;
 
-    let raised = (raffle.price_per_share as u128)
-        .checked_mul(raffle.total_shares as u128)
-        .ok_or(ScoopError::MathOverflow)? as u64;
+    let raised = u64::try_from(
+        (raffle.price_per_share as u128)
+            .checked_mul(raffle.total_shares as u128)
+            .ok_or(ScoopError::MathOverflow)?,
+    )
+    .map_err(|_| ScoopError::MathOverflow)?;
     let fee = protocol_fee(raised);
     let creator_amount = raised.checked_sub(fee).ok_or(ScoopError::MathOverflow)?;
 

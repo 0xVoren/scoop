@@ -1,6 +1,6 @@
 /**
  * Scoop pendingDraw keeper (Cloudflare Workers).
- * - Cron: scan pending every minute; drawMany / draw_many when ready
+ * - Cron: scan pending every minute; per-id draw / draw_many when ready
  * - HTTP POST `/trigger`: frontend / local can kick immediately
  *
  * Routing: `KEEPER_CHAIN=evm|solana` (default evm). Solana needs `SOLANA_*` vars/secrets.

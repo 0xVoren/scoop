@@ -40,6 +40,14 @@ function AppProviders({ children }: { children: React.ReactNode }) {
                 toastOptions={{
                   className: 'scoop-toast',
                   duration: 4200,
+                  // Inline style beats Sonner defaults without CSS !important (biome noImportantStyles).
+                  style: {
+                    fontFamily: 'var(--sans)',
+                    fontSize: '14px',
+                    borderRadius: 'var(--r)',
+                    border: '1px solid var(--rule-2)',
+                    boxShadow: 'var(--shadow)',
+                  },
                 }}
               />
             </ActiveChainProvider>

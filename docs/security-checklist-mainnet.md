@@ -108,6 +108,19 @@
 | Keeper grief | Anyone else can draw | Ops cost only |
 | Fee skim via malicious ERC-20 hooks on push | Prefer simple feeRecipient; avoid exotic callbacks in sink | Future splitter must be reviewed |
 
+### Explicit mainnet gates (security review 2026-11 #2 / #3)
+
+These are **accepted residuals** for this product pass — **do not** treat as fixed by the current codebase. Mark before canary / external audit:
+
+| Gate | Risk | Status this pass | Mainnet requirement |
+|---|---|---|---|
+| **#2 BSC proposer grinding** | A BSC validator/proposer who can influence `blockhash(eligible)` after sell-out may bias the winner within the delay window. Anchored `blockhash(eligible)` removes abort-retry MEV but **does not** remove proposer grinding. | **Document only** — Chainlink VRF / external VRF **out of scope** this pass | Accept residual for canary **or** schedule VRF redesign before large TVL; record decision in canary notes |
+| **#3 Push-payment lock** | `claimPrize` / `claimProceeds` / refund / recover **push** native or ERC-20 to recipient. If the recipient is a contract that reverts on receive (or a blacklisted/frozen token path), the claim tx reverts and funds stay escrowed until a receivable path exists. | **Document only** — pull-claim redesign **out of scope** this pass | Prefer EOA / known-receivable sinks for winners, creators, and `feeRecipient`; ban exotic receiver contracts in ops; track pull-pattern as follow-up if TVL warrants |
+
+**Keeper note (#1, fixed):** EVM keeper now skips entropy-expired pending and draws **per orderId** so one `DrawEntropyExpired` cannot stall the whole queue (parity with Solana skip behavior).
+
+**PendingDraws capacity (#6):** Solana `PendingDraws` is allocated at `initialize` for `INIT_RESERVE` (64) ids; no on-chain resize ix yet — enqueue past allocated `data_len` fails. Track `resize_pending` before high concurrent sell-out load.
+
 ---
 
 ## 8. Pre-mainnet self-audit gate (internal)
@@ -123,6 +136,8 @@ Mark each before requesting external audit / canary:
 - [ ] Asset policy + UI copy keys shipped: [`asset-policy.md`](asset-policy.md)  
 - [ ] Runbook + canary plan reviewed: [`mainnet-runbook.md`](mainnet-runbook.md) · [`mainnet-canary.md`](mainnet-canary.md)  
 - [ ] Secrets only in local env / keystore / 1Password — never in docs or Agent Store  
+- [ ] **#2** Proposer-grinding residual accepted or VRF scheduled (see §7 gates)  
+- [ ] **#3** Push-payment lock residual accepted; feeRecipient + claim recipients confirmed receivable  
 
 ---
 

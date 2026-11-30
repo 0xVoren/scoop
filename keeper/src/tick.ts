@@ -9,6 +9,9 @@ import {
 import { privateKeyToAccount } from 'viem/accounts'
 import { bsc, bscTestnet, hardhat } from 'viem/chains'
 
+/** EVM `blockhash` retention (~256). Past this, draw reverts DrawEntropyExpired. */
+export const EVM_BLOCKHASH_RETENTION = 256n
+
 const ABI = [
   {
     type: 'function',
@@ -29,8 +32,8 @@ const ABI = [
   },
   {
     type: 'function',
-    name: 'drawMany',
-    inputs: [{ name: 'orderIds', type: 'uint256[]' }],
+    name: 'draw',
+    inputs: [{ name: 'orderId', type: 'uint256' }],
     outputs: [],
     stateMutability: 'nonpayable',
   },
@@ -47,7 +50,9 @@ export type TickResult = {
   triggered: boolean
   reason: string
   readyIds: string[]
-  hash?: Hex
+  /** Order ids skipped because entropy aged out of the ~256 blockhash window. */
+  expiredIds?: string[]
+  hashes?: Hex[]
 }
 
 export function resolveChain(chainEnv: string): Chain {
@@ -56,20 +61,29 @@ export function resolveChain(chainEnv: string): Chain {
   return hardhat
 }
 
-/** Collect pending orderIds whose eligibleBlock has been passed (`block.number > eligible`). */
+/** Whether `blockhash(eligible)` is expected to be unavailable (`head > eligible + 256`). */
+export function isEvmEntropyExpired(head: bigint, eligible: bigint): boolean {
+  return head > eligible && head > eligible + EVM_BLOCKHASH_RETENTION
+}
+
+/**
+ * Collect pending orderIds whose eligibleBlock has been passed (`block.number > eligible`)
+ * and whose entropy has not aged out of the ~256 window.
+ */
 export async function collectReadyIds(
   publicClient: PublicClient,
   diamond: `0x${string}`,
-): Promise<bigint[]> {
+): Promise<{ ready: bigint[]; expired: bigint[] }> {
   const count = await publicClient.readContract({
     address: diamond,
     abi: ABI,
     functionName: 'pendingDrawCount',
   })
-  if (count === BigInt(0)) return []
+  if (count === BigInt(0)) return { ready: [], expired: [] }
 
   const head = await publicClient.getBlockNumber()
   const ready: bigint[] = []
+  const expired: bigint[] = []
   for (let i = BigInt(0); i < count; i++) {
     const [orderId, eligible] = await publicClient.readContract({
       address: diamond,
@@ -77,14 +91,20 @@ export async function collectReadyIds(
       functionName: 'pendingDrawAt',
       args: [i],
     })
-    if (head > eligible) ready.push(orderId)
+    if (head <= eligible) continue
+    if (isEvmEntropyExpired(head, eligible)) {
+      expired.push(orderId)
+      continue
+    }
+    ready.push(orderId)
   }
-  return ready
+  return { ready, expired }
 }
 
 /**
- * One keeper tick: scan pendingDraw → simulate + drawMany for ready ids.
- * Permissionless race is fine — simulate revert → skip, no wasted gas.
+ * One keeper tick: scan pendingDraw → per-id `draw` for ready ids.
+ * Per-id (not drawMany) so one DrawEntropyExpired / race cannot block the rest.
+ * Expired pending are skipped (users refund/recover) — mirrors Solana keeper.
  */
 export async function runTick(
   env: KeeperEnv,
@@ -103,43 +123,89 @@ export async function runTick(
   const publicClient = createPublicClient({ chain, transport })
 
   let ready: bigint[]
+  let expired: bigint[]
   try {
-    ready = await collectReadyIds(publicClient, diamond)
+    ;({ ready, expired } = await collectReadyIds(publicClient, diamond))
   } catch (err) {
     console.error('pendingDraw read failed:', (err as Error).message)
     return { triggered: false, reason: 'rpc-error', readyIds: [] }
   }
 
-  const readyIds = ready.map((id) => id.toString())
-  if (ready.length === 0) {
-    console.log('no ready pendingDraw')
-    return { triggered: false, reason: 'not-ready', readyIds }
+  const expiredIds = expired.map((id) => id.toString())
+  for (const id of expiredIds) {
+    console.warn(
+      `order ${id} entropy expired (past ~${EVM_BLOCKHASH_RETENTION} blocks); skip draw — users should refund`,
+    )
   }
 
-  console.log(`ready orderIds=[${readyIds.join(',')}], drawing`)
+  const readyIds = ready.map((id) => id.toString())
+  if (ready.length === 0) {
+    console.log(
+      expired.length > 0
+        ? `no drawable pendingDraw (${expired.length} expired skipped)`
+        : 'no ready pendingDraw',
+    )
+    return {
+      triggered: false,
+      reason: expired.length > 0 ? 'only-expired' : 'not-ready',
+      readyIds,
+      expiredIds,
+    }
+  }
+
+  console.log(`ready orderIds=[${readyIds.join(',')}], drawing per-id`)
 
   const account = privateKeyToAccount(env.KEEPER_PRIVATE_KEY as Hex)
   const walletClient = createWalletClient({ account, chain, transport })
 
-  try {
-    const { request } = await publicClient.simulateContract({
-      account,
-      address: diamond,
-      abi: ABI,
-      functionName: 'drawMany',
-      args: [ready],
-    })
-    const hash = await walletClient.writeContract(request)
-    console.log('drawMany sent:', hash)
-    waitUntil(
-      publicClient
-        .waitForTransactionReceipt({ hash })
-        .then((r) => console.log('drawMany confirmed:', r.status))
-        .catch((err) => console.warn('wait for receipt failed:', (err as Error).message)),
-    )
-    return { triggered: true, reason: 'sent', readyIds, hash }
-  } catch (err) {
-    console.warn('drawMany skipped (raced / conditions changed):', (err as Error).message)
-    return { triggered: false, reason: 'skipped-or-raced', readyIds }
+  const hashes: Hex[] = []
+  const drawnIds: string[] = []
+  let anySent = false
+
+  for (const orderId of ready) {
+    const idStr = orderId.toString()
+    try {
+      const { request } = await publicClient.simulateContract({
+        account,
+        address: diamond,
+        abi: ABI,
+        functionName: 'draw',
+        args: [orderId],
+      })
+      const hash = await walletClient.writeContract(request)
+      console.log(`draw(${idStr}) sent:`, hash)
+      hashes.push(hash)
+      drawnIds.push(idStr)
+      anySent = true
+      waitUntil(
+        publicClient
+          .waitForTransactionReceipt({ hash })
+          .then((r) => console.log(`draw(${idStr}) confirmed:`, r.status))
+          .catch((err) =>
+            console.warn(`wait for draw(${idStr}) receipt failed:`, (err as Error).message),
+          ),
+      )
+    } catch (err) {
+      // Isolate failures: expired / raced / not sold-out — continue remaining ids.
+      console.warn(`draw(${idStr}) skipped:`, (err as Error).message)
+    }
+  }
+
+  if (!anySent) {
+    return {
+      triggered: false,
+      reason: 'skipped-or-raced',
+      readyIds,
+      expiredIds,
+      hashes,
+    }
+  }
+
+  return {
+    triggered: true,
+    reason: 'sent',
+    readyIds: drawnIds,
+    expiredIds,
+    hashes,
   }
 }

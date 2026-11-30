@@ -27,7 +27,7 @@ Supports **EVM** and **Solana** via `KEEPER_CHAIN`. Ops: [`docs/keeper-testnet-o
 | `CHAIN` | `local` \| `testnet` \| `mainnet` (viem chain) |
 | `KEEPER_PRIVATE_KEY` | `0x` + 64 hex (Cloudflare secret) |
 
-Mental model: read `pendingDrawCount` / `pendingDrawAt` → `block.number > eligibleBlock` → `drawMany`.
+Mental model: read `pendingDrawCount` / `pendingDrawAt` → `block.number > eligibleBlock` → **per-id `draw`** (not `drawMany`, so one `DrawEntropyExpired` cannot stall the batch). Skip ids past the ~256 blockhash window; users `refund` / `recoverPrize`.
 
 ### Solana (`KEEPER_CHAIN=solana`)
 

@@ -383,6 +383,42 @@ mod invariant_tests {
         assert!(ensure_expired(&mut blank, 9_999, 9_999, None).is_err());
     }
 
+    // --- initialize / set_protocol_config shared bounds ---
+    #[test]
+    fn protocol_config_bounds_match_initialize_and_set() {
+        use crate::instructions::set_config::validate_protocol_config;
+        use crate::state::ProtocolConfig;
+
+        let ok = ProtocolConfig::default();
+        validate_protocol_config(&ok).unwrap();
+
+        let mut bad_shares = ok.clone();
+        bad_shares.default_shares = 1;
+        assert!(validate_protocol_config(&bad_shares).is_err());
+        bad_shares.default_shares = 10_001;
+        assert!(validate_protocol_config(&bad_shares).is_err());
+
+        let mut bad_delay = ok.clone();
+        bad_delay.default_draw_delay_slots = 0;
+        assert!(validate_protocol_config(&bad_delay).is_err());
+        bad_delay.default_draw_delay_slots = 129;
+        assert!(validate_protocol_config(&bad_delay).is_err());
+
+        let mut bad_div = ok.clone();
+        bad_div.price_divisor = 0;
+        assert!(validate_protocol_config(&bad_div).is_err());
+    }
+
+    // --- u128→u64 raise math must not silently truncate ---
+    #[test]
+    fn raised_try_from_rejects_overflow() {
+        let huge = u128::from(u64::MAX).saturating_add(1);
+        assert!(u64::try_from(huge).is_err());
+        let edge = (u64::MAX as u128).saturating_mul(2);
+        assert!(u64::try_from(edge).is_err());
+        assert_eq!(u64::try_from(u128::from(u64::MAX)).unwrap(), u64::MAX);
+    }
+
     // --- close_* status gates (authority check is Accounts has_one; tested in e2e) ---
     #[test]
     fn close_status_gates() {

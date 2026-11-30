@@ -32,9 +32,12 @@ pub fn handler(ctx: Context<BuyShares>, count: u32) -> Result<()> {
     }
     raffle.sold_shares = start + count;
 
-    let paid = (raffle.price_per_share as u128)
-        .checked_mul(count as u128)
-        .ok_or(ScoopError::MathOverflow)? as u64;
+    let paid = u64::try_from(
+        (raffle.price_per_share as u128)
+            .checked_mul(count as u128)
+            .ok_or(ScoopError::MathOverflow)?,
+    )
+    .map_err(|_| ScoopError::MathOverflow)?;
 
     let buyer_rec = &mut ctx.accounts.buyer_record;
     if buyer_rec.buyer == Pubkey::default() {
@@ -58,12 +61,13 @@ pub fn handler(ctx: Context<BuyShares>, count: u32) -> Result<()> {
     if sold_out {
         raffle.status = RaffleStatus::SoldOut;
         raffle.sold_out_slot = clock.slot;
-        // Enqueue pending; client may need to pre-resize
+        // Enqueue pending. Account is sized at initialize for PendingDraws::INIT_RESERVE (64) ids.
+        // There is no on-chain resize ix yet — exceeding allocated data_len fails InvalidConfig.
+        // Follow-up: ship resize_pending (or higher INIT_RESERVE) before high concurrent sell-out load.
         let pending = &mut ctx.accounts.pending;
         let before = pending.raffle_ids.len();
         pending.add(raffle.raffle_id);
         if pending.raffle_ids.len() > before {
-            // On short space, caller pre-resizes client-side (AccountInfo::resize); assert writable here
             let need = PendingDraws::space(pending.raffle_ids.len());
             let info = pending.to_account_info();
             require!(info.data_len() >= need, ScoopError::InvalidConfig);

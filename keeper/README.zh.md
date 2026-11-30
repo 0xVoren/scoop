@@ -27,7 +27,7 @@
 | `CHAIN` | `local` \| `testnet` \| `mainnet`（viem chain） |
 | `KEEPER_PRIVATE_KEY` | `0x` + 64 hex（Cloudflare 用 secret） |
 
-心智：读 `pendingDrawCount` / `pendingDrawAt` → `block.number > eligibleBlock` → `drawMany`。
+心智：读 `pendingDrawCount` / `pendingDrawAt` → `block.number > eligibleBlock` → **逐场 `draw`**（不用 `drawMany`，避免一场 `DrawEntropyExpired` 卡住整批）。跳过超过约 256 区块 window 的场次；用户走 `refund` / `recoverPrize`。
 
 ### Solana（`KEEPER_CHAIN=solana`）
 

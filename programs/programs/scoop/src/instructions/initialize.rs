@@ -2,6 +2,7 @@ use anchor_lang::prelude::*;
 
 use crate::constants::{CONFIG_SEED, PENDING_SEED};
 use crate::errors::ScoopError;
+use crate::instructions::set_config::validate_protocol_config;
 use crate::state::{Config, PendingDraws, ProtocolConfig};
 
 pub fn handler(
@@ -13,9 +14,8 @@ pub fn handler(
         fee_recipient != Pubkey::default(),
         ScoopError::InvalidFeeRecipient
     );
-    if protocol_config.price_divisor == 0 {
-        return err!(ScoopError::InvalidConfig);
-    }
+    // Same bounds as set_protocol_config — reject OOB defaults at init.
+    validate_protocol_config(&protocol_config)?;
 
     let config = &mut ctx.accounts.config;
     config.authority = ctx.accounts.authority.key();

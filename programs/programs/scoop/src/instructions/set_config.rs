@@ -15,7 +15,8 @@ pub fn set_fee_recipient(ctx: Context<SetFeeRecipient>, fee_recipient: Pubkey) -
     Ok(())
 }
 
-pub fn set_protocol_config(ctx: Context<SetProtocolConfig>, protocol_config: ProtocolConfig) -> Result<()> {
+/// Shared bounds for `initialize` and `set_protocol_config`.
+pub fn validate_protocol_config(protocol_config: &ProtocolConfig) -> Result<()> {
     if protocol_config.price_divisor == 0 {
         return err!(ScoopError::InvalidConfig);
     }
@@ -27,6 +28,11 @@ pub fn set_protocol_config(ctx: Context<SetProtocolConfig>, protocol_config: Pro
     {
         return err!(ScoopError::InvalidConfig);
     }
+    Ok(())
+}
+
+pub fn set_protocol_config(ctx: Context<SetProtocolConfig>, protocol_config: ProtocolConfig) -> Result<()> {
+    validate_protocol_config(&protocol_config)?;
     ctx.accounts.config.protocol_config = protocol_config;
     Ok(())
 }

@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "Scoop pendingDraw keeper — polls ready raffles and calls drawMany",
+  "description": "Scoop pendingDraw keeper — polls ready raffles and calls per-id draw / draw_many",
   "scripts": {
     "tick": "tsx src/cli.ts",
     "dev": "wrangler dev --test-scheduled",
