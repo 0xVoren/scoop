@@ -3,7 +3,13 @@ import { mkdtempSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { loadKeypair, resolveKeypairEnv, runSolanaTick } from './tick'
+import {
+  isSolanaEntropyExpired,
+  loadKeypair,
+  resolveKeypairEnv,
+  runSolanaTick,
+  SLOT_HASHES_RETENTION,
+} from './tick'
 
 describe('solana tick helpers', () => {
   it('loads keypair from JSON byte array and rejects non-array', () => {
@@ -22,6 +28,14 @@ describe('solana tick helpers', () => {
     writeFileSync(path, raw)
     expect(resolveKeypairEnv(raw)).toBe(raw)
     expect(resolveKeypairEnv(path)).toBe(raw)
+  })
+
+  it('isSolanaEntropyExpired matches ~512 SlotHashes window', () => {
+    const eligible = 1000n
+    expect(isSolanaEntropyExpired(eligible, eligible)).toBe(false)
+    expect(isSolanaEntropyExpired(eligible + 1n, eligible)).toBe(false)
+    expect(isSolanaEntropyExpired(eligible + SLOT_HASHES_RETENTION, eligible)).toBe(false)
+    expect(isSolanaEntropyExpired(eligible + SLOT_HASHES_RETENTION + 1n, eligible)).toBe(true)
   })
 
   it('runSolanaTick short-circuits without keypair / invalid key', async () => {

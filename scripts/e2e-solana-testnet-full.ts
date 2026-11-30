@@ -511,7 +511,7 @@ async function main() {
   if (!pendingBefore.raffleIds.includes(ridK)) throw new Error('not pending')
   const rK = await readRaffle(connection, ridK)
   await waitSlots(connection, Number(rK.soldOutSlot) + rK.drawDelaySlots + 1)
-  const ready = await collectReadyRaffleIds(connection, PROGRAM_ID)
+  const { ready } = await collectReadyRaffleIds(connection, PROGRAM_ID)
   console.log(`  keeper ready=[${ready.join(',')}]`)
   if (!ready.includes(ridK)) throw new Error(`ridK=${ridK} not ready`)
   // Draw only this raffle (avoid drawing other pending SoldOut left from earlier runs)

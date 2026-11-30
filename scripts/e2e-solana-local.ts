@@ -723,7 +723,7 @@ async function main() {
   if (r2.status !== RaffleStatus.SoldOut) throw new Error('raffle2 not SoldOut')
   await waitSlots(connection, Number(r2.soldOutSlot) + r2.drawDelaySlots)
 
-  const ready = await collectReadyRaffleIds(connection, PROGRAM_ID)
+  const { ready } = await collectReadyRaffleIds(connection, PROGRAM_ID)
   console.log(`keeper ready=[${ready.join(',')}]`)
   if (!ready.includes(rid2)) throw new Error('raffle2 not ready for keeper')
 

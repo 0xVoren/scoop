@@ -10,6 +10,9 @@ import { decodePendingDraws, decodeRaffle, eligibleSlot } from './decode'
 import { buildDrawIx, buildDrawManyIx } from './instructions'
 import { pendingPda, rafflePda } from './pdas'
 
+/** Align with on-chain `SLOT_HASHES_RETENTION` — past this, draw is impossible; users refund. */
+export const SLOT_HASHES_RETENTION = 512n
+
 export type SolanaKeeperEnv = {
   SOLANA_RPC_URL: string
   SOLANA_PROGRAM_ID: string
@@ -23,6 +26,8 @@ export type SolanaTickResult = {
   triggered: boolean
   reason: string
   readyIds: string[]
+  /** Raffle ids skipped because SlotHashes entropy aged out of the ~512 window. */
+  expiredIds?: string[]
   signature?: string
 }
 
@@ -50,22 +55,29 @@ export function resolveKeypairEnv(value: string): string {
   return trimmed
 }
 
-/** Scan PendingDraws → ready raffle ids (Clock.slot > sold_out_slot + draw_delay_slots). */
+/** Whether SlotHashes entropy for `eligible` is expected unavailable (`slot > eligible + 512`). */
+export function isSolanaEntropyExpired(slot: bigint, eligible: bigint): boolean {
+  return slot > eligible && slot > eligible + SLOT_HASHES_RETENTION
+}
+
+/**
+ * Scan PendingDraws → ready + entropy-expired raffle ids
+ * (Clock.slot > sold_out_slot + draw_delay_slots; expired past SLOT_HASHES_RETENTION).
+ */
 export async function collectReadyRaffleIds(
   connection: Connection,
   programId: PublicKey,
-): Promise<bigint[]> {
+): Promise<{ ready: bigint[]; expired: bigint[] }> {
   const [pendingPk] = pendingPda(programId)
   const info = await connection.getAccountInfo(pendingPk)
-  if (!info) return []
+  if (!info) return { ready: [], expired: [] }
 
   const pending = decodePendingDraws(Buffer.from(info.data))
-  if (pending.raffleIds.length === 0) return []
+  if (pending.raffleIds.length === 0) return { ready: [], expired: [] }
 
   const slot = BigInt(await connection.getSlot('processed'))
-  /** Align with on-chain `SLOT_HASHES_RETENTION` — past this, draw is impossible; users refund. */
-  const SLOT_HASHES_RETENTION = 512n
   const ready: bigint[] = []
+  const expired: bigint[] = []
 
   for (const id of pending.raffleIds) {
     const [rafflePk] = rafflePda(programId, id)
@@ -76,15 +88,13 @@ export async function collectReadyRaffleIds(
     const eligible = eligibleSlot(raffle)
     if (slot <= eligible) continue
     // Entropy aged out: skip (do not hammer draw); refund/recover is the user path.
-    if (slot > eligible + SLOT_HASHES_RETENTION) {
-      console.warn(
-        `raffle ${id} entropy expired (slot=${slot} eligible=${eligible}); skip draw — users should refund`,
-      )
+    if (isSolanaEntropyExpired(slot, eligible)) {
+      expired.push(id)
       continue
     }
     ready.push(id)
   }
-  return ready
+  return { ready, expired }
 }
 
 /**
@@ -112,17 +122,34 @@ export async function runSolanaTick(env: SolanaKeeperEnv): Promise<SolanaTickRes
   const programId = new PublicKey(programIdStr)
 
   let ready: bigint[]
+  let expired: bigint[]
   try {
-    ready = await collectReadyRaffleIds(connection, programId)
+    ;({ ready, expired } = await collectReadyRaffleIds(connection, programId))
   } catch (err) {
     console.error('pending read failed:', (err as Error).message)
     return { triggered: false, reason: 'rpc-error', readyIds: [] }
   }
 
+  const expiredIds = expired.map((id) => id.toString())
+  for (const id of expiredIds) {
+    console.warn(
+      `raffle ${id} entropy expired (past ~${SLOT_HASHES_RETENTION} slots); skip draw — users should refund`,
+    )
+  }
+
   const readyIds = ready.map((id) => id.toString())
   if (ready.length === 0) {
-    console.log('no ready Solana pendingDraw')
-    return { triggered: false, reason: 'not-ready', readyIds }
+    console.log(
+      expired.length > 0
+        ? `no drawable Solana pendingDraw (${expired.length} expired skipped)`
+        : 'no ready Solana pendingDraw',
+    )
+    return {
+      triggered: false,
+      reason: expired.length > 0 ? 'only-expired' : 'not-ready',
+      readyIds,
+      expiredIds,
+    }
   }
 
   console.log(`ready raffle_ids=[${readyIds.join(',')}], drawing`)
@@ -139,9 +166,9 @@ export async function runSolanaTick(env: SolanaKeeperEnv): Promise<SolanaTickRes
       commitment: 'confirmed',
     })
     console.log('draw confirmed:', signature)
-    return { triggered: true, reason: 'sent', readyIds, signature }
+    return { triggered: true, reason: 'sent', readyIds, expiredIds, signature }
   } catch (err) {
     console.warn('draw skipped (raced / conditions changed):', (err as Error).message)
-    return { triggered: false, reason: 'skipped-or-raced', readyIds }
+    return { triggered: false, reason: 'skipped-or-raced', readyIds, expiredIds }
   }
 }

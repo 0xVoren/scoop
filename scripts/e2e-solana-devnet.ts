@@ -310,7 +310,7 @@ async function main() {
     )
     const r2 = await readRaffle(connection, rid2)
     await waitSlots(connection, Number(r2.soldOutSlot) + r2.drawDelaySlots)
-    const ready = await collectReadyRaffleIds(connection, PROGRAM_ID)
+    const { ready } = await collectReadyRaffleIds(connection, PROGRAM_ID)
     console.log(`keeper ready=[${ready.join(',')}]`)
     const tick = await runSolanaTick({
       SOLANA_RPC_URL: RPC,

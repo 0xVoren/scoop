@@ -129,8 +129,10 @@ Mark each before requesting external audit / canary:
 
 - [ ] `forge test` green on release commit  
 - [ ] `cargo test -p scoop --lib` green  
-- [ ] `bash scripts/e2e-local.sh` green (incl. late entropy → refund)  
-- [ ] `bash scripts/e2e-solana-local.sh` green (incl. late + SPL matrix)  
+- [ ] `cargo build-sbf` green (CI job or local)  
+- [ ] keeper `vitest` + `tsc --noEmit` green  
+- [ ] `bash scripts/e2e-local.sh` green (incl. late entropy → refund; also covered by GHA `e2e-anvil`)  
+- [ ] `bash scripts/e2e-solana-local.sh` green (incl. late + SPL matrix) — **manual-only**, not on GHA (see [`mainnet-runbook.md`](mainnet-runbook.md) § CI / local gates)  
 - [ ] Testnet addresses recorded: [`testnet-contracts-deploy.md`](testnet-contracts-deploy.md)  
 - [ ] Testnet full E2E: [`testnet-full-e2e.md`](testnet-full-e2e.md)  
 - [ ] Asset policy + UI copy keys shipped: [`asset-policy.md`](asset-policy.md)  

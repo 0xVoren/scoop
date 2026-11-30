@@ -236,8 +236,25 @@ Keeper **skips** entropy-expired Solana pending ids; users refund themselves.
 
 ---
 
+## CI / local gates
+
+GitHub Actions (`.github/workflows/ci.yml`) covers:
+
+| Job | Scope |
+| --- | --- |
+| `forge test` | EVM unit |
+| `cargo test -p scoop --lib` | Solana host unit |
+| `cargo build-sbf` | BPF `.so` compile (cached Solana CLI + platform-tools) |
+| keeper `vitest` + `tsc --noEmit` | Keeper unit + types |
+| web `tsc` + `biome ci` | Frontend types + lint |
+| `e2e anvil (EVM)` | Local Anvil + `scripts/e2e-local.sh` |
+
+**Manual-only (not on GHA):** Solana local full-path e2e — `bash scripts/e2e-solana-local.sh` (late SlotHashes ~512+ slots + SPL matrix; too long / validator-heavy for default CI). Run before mainnet canary / after Solana program changes. Also: `scripts/devnet-upgrade-scoop.ts` · `scripts/smoke-close-authority-devnet.ts` for post-upgrade authority close smoke.
+
+---
+
 ## Related scripts
 
 - BSC testnet practice: `scripts/deploy-bsc-testnet.sh` · `scripts/smoke-bsc-testnet.sh` · `scripts/e2e-bsc-testnet.sh`  
-- Solana practice: `scripts/deploy-solana-devnet.sh` · `scripts/e2e-solana-devnet.sh` · `scripts/e2e-solana-testnet-full.sh` · `scripts/initialize-solana.ts`  
-- Local gates: `scripts/e2e-local.sh` · `scripts/e2e-solana-local.sh`
+- Solana practice: `scripts/deploy-solana-devnet.sh` · `scripts/e2e-solana-devnet.sh` · `scripts/e2e-solana-testnet-full.sh` · `scripts/initialize-solana.ts` · `scripts/devnet-upgrade-scoop.ts` · `scripts/smoke-close-authority-devnet.ts`  
+- Local gates: `scripts/e2e-local.sh` (also on GHA) · `scripts/e2e-solana-local.sh` (**manual-only**)

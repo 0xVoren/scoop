@@ -27,7 +27,11 @@ if (chain === 'solana' || chain === 'svm') {
   }
   const result = await runSolanaTick(env)
   console.log(JSON.stringify(result, null, 2))
-  process.exit(result.triggered || result.reason === 'not-ready' ? 0 : 1)
+  process.exit(
+    result.triggered || result.reason === 'not-ready' || result.reason === 'only-expired'
+      ? 0
+      : 1,
+  )
 }
 
 const env: KeeperEnv = {
@@ -46,4 +50,6 @@ if (!env.DIAMOND_ADDRESS) {
 
 const result = await runTick(env)
 console.log(JSON.stringify(result, null, 2))
-process.exit(result.triggered || result.reason === 'not-ready' ? 0 : 1)
+process.exit(
+  result.triggered || result.reason === 'not-ready' || result.reason === 'only-expired' ? 0 : 1,
+)

@@ -1,4 +1,6 @@
 # Unit / typecheck CI (Pages deploy stays in pages.yml).
+# Local full-path e2e (Anvil + solana-test-validator late/SPL) stays manual —
+# see docs/mainnet-runbook.md § CI / local gates and security-checklist-mainnet.md §8.
 name: CI
 
 on:
@@ -10,6 +12,10 @@ on:
 concurrency:
   group: ci-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
+
+env:
+  SOLANA_VERSION: v2.1.0
+  SBF_TOOLS_VERSION: v1.47
 
 jobs:
   forge:
@@ -39,8 +45,43 @@ jobs:
           workspaces: programs -> target
       - run: cargo test -p scoop --lib
 
+  bpf:
+    name: cargo build-sbf
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: programs
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Cache Solana CLI + platform-tools
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.local/share/solana
+            ~/.cache/solana
+          key: solana-${{ runner.os }}-${{ env.SOLANA_VERSION }}-${{ env.SBF_TOOLS_VERSION }}
+      - name: Install Solana CLI
+        run: |
+          mkdir -p "$HOME/.cache/solana"
+          if ! command -v solana >/dev/null 2>&1; then
+            sh -c "$(curl -sSfL https://release.anza.xyz/${SOLANA_VERSION}/install)"
+          fi
+          echo "$HOME/.local/share/solana/install/active_release/bin" >> "$GITHUB_PATH"
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: programs -> target
+      - name: cargo-build-sbf
+        run: |
+          solana --version
+          cargo-build-sbf --version
+          cargo-build-sbf --tools-version "${SBF_TOOLS_VERSION}" \
+            --manifest-path programs/scoop/Cargo.toml
+          test -f target/deploy/scoop.so
+
   keeper:
-    name: keeper vitest
+    name: keeper vitest + tsc
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -57,6 +98,7 @@ jobs:
           cache-dependency-path: keeper/pnpm-lock.yaml
       - run: pnpm install --frozen-lockfile
       - run: pnpm test
+      - run: pnpm exec tsc --noEmit
 
   web:
     name: web tsc + biome
@@ -77,3 +119,57 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm exec tsc --noEmit
       - run: pnpm exec biome ci .
+
+  # Anvil full-path e2e is practical on GHA (~few minutes).
+  # Solana local e2e (late SlotHashes ~512+ slots + SPL matrix) remains manual-only.
+  e2e-anvil:
+    name: e2e anvil (EVM)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - uses: foundry-rs/foundry-toolchain@v1
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+          cache-dependency-path: keeper/pnpm-lock.yaml
+      - name: Install keeper deps (for pnpm tick)
+        working-directory: keeper
+        run: pnpm install --frozen-lockfile
+      - name: Start Anvil
+        run: |
+          anvil --host 127.0.0.1 --port 8545 > /tmp/anvil.log 2>&1 &
+          echo $! > /tmp/anvil.pid
+          for i in $(seq 1 30); do
+            if cast block-number --rpc-url http://127.0.0.1:8545 >/dev/null 2>&1; then
+              echo "anvil ready"
+              exit 0
+            fi
+            sleep 1
+          done
+          echo "anvil failed to start"; cat /tmp/anvil.log; exit 1
+      - name: Deploy local Diamond + e2e
+        working-directory: contracts
+        run: |
+          set -euo pipefail
+          OUT=$(forge script script/DeployLocal.s.sol \
+            --rpc-url http://127.0.0.1:8545 --broadcast)
+          echo "$OUT"
+          DIAMOND=$(echo "$OUT" | sed -n 's/^[[:space:]]*Diamond:[[:space:]]*//p' | head -1)
+          if [[ -z "$DIAMOND" ]]; then
+            echo "failed to parse Diamond address from DeployLocal output"
+            exit 1
+          fi
+          echo "DIAMOND_ADDRESS=$DIAMOND"
+          cd ..
+          DIAMOND_ADDRESS="$DIAMOND" RPC_URL=http://127.0.0.1:8545 bash scripts/e2e-local.sh
+      - name: Stop Anvil
+        if: always()
+        run: |
+          if [[ -f /tmp/anvil.pid ]]; then kill "$(cat /tmp/anvil.pid)" 2>/dev/null || true; fi
