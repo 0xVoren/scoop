@@ -20,6 +20,8 @@ const STORAGE_KEY = 'scoop.chain-family'
 export type ActiveChainValue = {
   family: ChainFamily
   setFamily: (family: ChainFamily) => void
+  /** False until localStorage family is applied (avoids EVM→Solana list flash). */
+  ready: boolean
   meta: ScoopChainAdapterMeta
   /**
    * Default writes for the active family.
@@ -46,9 +48,11 @@ function readStoredFamily(): ChainFamily {
 
 export function ActiveChainProvider({ children }: { children: ReactNode }) {
   const [family, setFamilyState] = useState<ChainFamily>('evm')
+  const [ready, setReady] = useState(false)
 
   useEffect(() => {
     setFamilyState(readStoredFamily())
+    setReady(true)
   }, [])
 
   const setFamily = useCallback((next: ChainFamily) => {
@@ -80,12 +84,13 @@ export function ActiveChainProvider({ children }: { children: ReactNode }) {
     () => ({
       family,
       setFamily,
+      ready,
       meta,
       writes,
       createEvmWritesWith: createEvmWrites,
       createSolanaWritesWith: (deps) => createSolanaWrites(deps),
     }),
-    [family, setFamily, meta, writes],
+    [family, setFamily, ready, meta, writes],
   )
 
   return <ActiveChainContext.Provider value={value}>{children}</ActiveChainContext.Provider>
@@ -99,6 +104,6 @@ export function useActiveChain() {
 
 /** Minimal hook: current family + setter (for header switcher). */
 export function useChainFamily() {
-  const { family, setFamily, meta } = useActiveChain()
-  return { family, setFamily, meta }
+  const { family, setFamily, meta, ready } = useActiveChain()
+  return { family, setFamily, meta, ready }
 }
