@@ -266,12 +266,10 @@ function SolanaRaffleActions({
             disabled={pending || (slotsLeft !== null && slotsLeft > 0)}
             onClick={() => void run('draw')}
           >
-            {t('drawSlot', { n: drawTargetSlot })}
+            {t('draw')}
           </button>
-          {slotsLeft !== null && (
-            <p className="muted small">
-              {slotsLeft > 0 ? t('drawWaitSlots', { n: slotsLeft }) : t('drawReady')}
-            </p>
+          {slotsLeft !== null && slotsLeft > 0 && (
+            <p className="muted small">{t('drawWaitSlots', { n: slotsLeft })}</p>
           )}
         </div>
       )}
@@ -684,12 +682,10 @@ function EvmRaffleActions({
             disabled={isPending || (blocksLeft !== null && blocksLeft > 0)}
             onClick={draw}
           >
-            {t('draw', { n: drawTargetBlock })}
+            {t('draw')}
           </button>
-          {blocksLeft !== null && (
-            <p className="muted small">
-              {blocksLeft > 0 ? t('drawWaitBlocks', { n: blocksLeft }) : t('drawReady')}
-            </p>
+          {blocksLeft !== null && blocksLeft > 0 && (
+            <p className="muted small">{t('drawWaitBlocks', { n: blocksLeft })}</p>
           )}
         </div>
       )}
