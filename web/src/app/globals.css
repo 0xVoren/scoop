@@ -651,7 +651,7 @@ kbd {
     display: block;
     width: 100%;
     padding: 0 var(--gut) 10px;
-    order: 3;
+    order: 2;
   }
 
   .hd-search.mobile-search search,
@@ -661,6 +661,12 @@ kbd {
 
   .hd-row {
     order: 1;
+  }
+
+  /* Keep primary tabs under header chrome (row + optional mobile search).
+     Default order:0 was stacking .tabs above .hd-row on mobile. */
+  .tabs {
+    order: 3;
   }
 
   .hd {
