@@ -5,7 +5,7 @@ import { RaffleActions, type RaffleView } from '@/components/raffle-actions'
 import { useTokenDecimals } from '@/hooks/useTokenDecimals'
 import { useI18n } from '@/lib/i18n'
 import { rafflePath } from '@/lib/paths'
-import { effectiveStatus, RaffleStatus, statusMessageKey, statusTone } from '@/lib/scoop'
+import { effectiveStatus, statusMessageKey, statusTone } from '@/lib/scoop'
 import { formatAmount, tokenLabel } from '@/lib/tokens'
 
 type Props = RaffleView & {
@@ -39,9 +39,6 @@ export function RaffleCard(p: Props) {
             {creatorOnly && <span className="label blue">{t('meCreatorTag')}</span>}
             {outcome === 'won' && <span className="label green">{t('outcomeWon')}</span>}
             {outcome === 'lost' && <span className="label red">{t('outcomeLost')}</span>}
-            {outcome === 'pending' && uiStatus === RaffleStatus.SoldOut && (
-              <span className="label amber">{t('outcomePending')}</span>
-            )}
           </div>
         </div>
         <h3>

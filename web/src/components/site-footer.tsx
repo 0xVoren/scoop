@@ -25,7 +25,6 @@ export function SiteFooter() {
     <footer className="foot">
       <div>
         <div className="foot-brand">{t('footBrand')}</div>
-        <p className="foot-rule">{t('footRule')}</p>
         <p className="foot-net">
           {t('footNetwork', { evm: chainLabel, sol: solanaClusterLabel() })}
         </p>

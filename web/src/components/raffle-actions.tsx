@@ -239,7 +239,7 @@ function SolanaRaffleActions({
               disabled={pending || balanceLow}
               onClick={() => void run('buy')}
             >
-              {t('buy', { n: remaining })}
+              {t('buy')}
             </button>
           </div>
           <p className={`muted small${balanceLow ? ' warn-text' : ''}`}>
@@ -302,16 +302,14 @@ function SolanaRaffleActions({
             >
               {t('claimProceeds')}
             </button>
-            {!compact && (
-              <p className="muted small">
-                {t('claimProceedsHint', {
-                  raised: formatAmount(raised, payDecimals),
-                  fee: formatAmount(fee, payDecimals),
-                  net: formatAmount(netProceeds, payDecimals),
-                  token: payToken,
-                })}
-              </p>
-            )}
+            <p className="muted small">
+              {t('claimProceedsHint', {
+                raised: formatAmount(raised, payDecimals),
+                fee: formatAmount(fee, payDecimals),
+                net: formatAmount(netProceeds, payDecimals),
+                token: payToken,
+              })}
+            </p>
           </div>
         )}
 
@@ -622,7 +620,7 @@ function EvmRaffleActions({
 
       {selling && (
         <div className="buy-stack">
-          {needsApprove && address && (
+          {needsApprove && address && !maxApproved && (
             <button
               className={`btn touch${maxApproved ? '' : ' primary'}`}
               type="button"
@@ -655,7 +653,7 @@ function EvmRaffleActions({
               }
               onClick={buy}
             >
-              {t('buy', { n: remaining })}
+              {t('buy')}
             </button>
           </div>
           <p className={`muted small${balanceLow ? ' warn-text' : ''}`}>
@@ -716,16 +714,14 @@ function EvmRaffleActions({
             >
               {t('claimProceeds')}
             </button>
-            {!compact && (
-              <p className="muted small">
-                {t('claimProceedsHint', {
-                  raised: formatAmount(raised, payDecimals),
-                  fee: formatAmount(fee, payDecimals),
-                  net: formatAmount(netProceeds, payDecimals),
-                  token: payToken,
-                })}
-              </p>
-            )}
+            <p className="muted small">
+              {t('claimProceedsHint', {
+                raised: formatAmount(raised, payDecimals),
+                fee: formatAmount(fee, payDecimals),
+                net: formatAmount(netProceeds, payDecimals),
+                token: payToken,
+              })}
+            </p>
           </div>
         )}
 

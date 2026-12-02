@@ -68,10 +68,6 @@ function RaffleDetailInner() {
             #{orderId.toString()}{' '}
             <span className={`label ${statusTone(uiStatus)}`}>{t(statusMessageKey(uiStatus))}</span>
           </h1>
-          <p>
-            {formatAmount(r.prizeAmount, prizeDec)} {tokenLabel(r.prizeToken)} · {r.soldShares}/
-            {r.totalShares} {t('detailSold')}
-          </p>
         </div>
         <button type="button" className="btn sm touch" onClick={() => void copyLink()}>
           {t('copyLink')}

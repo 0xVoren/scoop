@@ -67,8 +67,8 @@ const dict = {
     homeLeadSolana:
       '仅展示可买入或待开奖的场次（链上 Raffle 账户全量发现）。已结算见下方归档或「我的」。',
     homeCreate: '创建场次',
-    homeRule: '选一场买入。售罄后按你持有的份数开奖；截止前没卖完，已付金额全额退回。',
-    homeRuleSolana: '选一场买入。售罄后按你持有的份数开奖；截止前没卖完，已付金额全额退回。',
+    homeRule: '只列出还能买，或已经售罄、等开奖的场次。',
+    homeRuleSolana: '只列出还能买，或已经售罄、等开奖的场次。',
     stepsTitle: '怎么参加',
     stepBuy: '买入。售罄后，你持有的份数除以总份数，就是中奖概率。',
     stepDraw: '开奖。过了延迟区块后，任何人都可以开奖。中奖的那一份拿走全部奖池。',
@@ -136,8 +136,7 @@ const dict = {
     tokenLoading: '加载场次…',
 
     createTitle: '创建场次',
-    createLead:
-      '托管奖池并开售。协议默认：同币买卖、固定 11 份、单价 = 奖池 / 10。灰色字段为锁定默认值，可由协议管理员逐步开放。',
+    createLead: '托管奖池并开售。灰色字段是协议锁定的，改不了。',
     createParams: '参数',
     createPrizeToken: '奖池代币（BNB 或合约地址）',
     createPrizeTokenSol: '奖池代币（SOL 或 mint）',
@@ -148,7 +147,7 @@ const dict = {
     createDeadline: '截止（小时后）',
     createDelay: '开奖等待区块数 N',
     createDelaySlots: '开奖等待 slot 数 N',
-    createHint: '创建者售罄后收买份总额 99%（协议 1%）。中奖者拿满奖池。原生哨兵：',
+    createHint: '原生代币填 ',
     createSubmit: '创建场次',
     createSubmitting: '提交中…',
     createLoadingCfg: '加载协议配置…',
@@ -181,7 +180,7 @@ const dict = {
     detailBlocks: '{n} 块',
     detailSlots: '{n} 个 slot',
 
-    cardPerShare: '/ 份 · 共 {n} 份',
+    cardPerShare: '/ 份',
     cardDeadline: '· 截止 {d}',
 
     myShares: '我的份额：',
@@ -191,10 +190,10 @@ const dict = {
     toastApproveOk: '授权成功（Max）',
     toastApproveFail: '授权失败',
     toastNeedApprove: '请先点击「授权 Max」',
-    buy: '买入（剩余 {n}）',
+    buy: '买入',
     draw: '开奖',
-    claimPrize: '领取奖池（100%）',
-    claimProceeds: '领取销售收入（扣 1% 协议费）',
+    claimPrize: '领取奖池',
+    claimProceeds: '领取销售收入',
     claimProceedsHint: '筹集 {raised} {token} · 协议费 {fee} · 到手 {net}',
     refund: '退款',
     toastSharesRange: '份数须在 {min}–{max}',
@@ -304,10 +303,9 @@ const dict = {
     homeLeadSolana:
       'Buyable or awaiting-draw raffles only (discovered via on-chain Raffle accounts). Settled: archive below or Me.',
     homeCreate: 'Create raffle',
-    homeRule:
-      'Pick a raffle and buy shares. If it sells out, your shares over the total are your chance. Unsold by the deadline, you are refunded in full.',
+    homeRule: 'Only raffles you can still buy, or that have sold out and are waiting for a draw.',
     homeRuleSolana:
-      'Pick a raffle and buy shares. If it sells out, your shares over the total are your chance. Unsold by the deadline, you are refunded in full.',
+      'Only raffles you can still buy, or that have sold out and are waiting for a draw.',
     stepsTitle: 'How it works',
     stepBuy: 'Buy. If it sells out, shares you hold divided by the total is your chance.',
     stepDraw: 'Draw. After the delay, anyone can draw. The winning share takes the entire prize.',
@@ -381,8 +379,7 @@ const dict = {
     tokenLoading: 'Loading raffles…',
 
     createTitle: 'Create raffle',
-    createLead:
-      'Escrow a prize and open sales. Protocol defaults: same-token sales, fixed 11 shares, price = prize / 10. Grey fields are locked defaults until the protocol owner unlocks them.',
+    createLead: 'Escrow a prize and open sales. Grey fields are locked by the protocol.',
     createParams: 'Parameters',
     createPrizeToken: 'Prize token (BNB or address)',
     createPrizeTokenSol: 'Prize token (SOL or mint)',
@@ -393,8 +390,7 @@ const dict = {
     createDeadline: 'Deadline (hours from now)',
     createDelay: 'Draw delay blocks N',
     createDelaySlots: 'Draw delay slots N',
-    createHint:
-      'Creator receives 99% of sales (1% protocol fee). Winner takes the full prize. Native sentinel:',
+    createHint: 'Native token: ',
     createSubmit: 'Create raffle',
     createSubmitting: 'Submitting…',
     createLoadingCfg: 'Loading protocol config…',
@@ -427,7 +423,7 @@ const dict = {
     detailBlocks: '{n} blocks',
     detailSlots: '{n} slots',
 
-    cardPerShare: '/ share · {n} total',
+    cardPerShare: '/ share',
     cardDeadline: '· ends {d}',
 
     myShares: 'My shares: ',
@@ -437,10 +433,10 @@ const dict = {
     toastApproveOk: 'Approved (max)',
     toastApproveFail: 'Approve failed',
     toastNeedApprove: 'Tap “Approve Max” first',
-    buy: 'Buy ({n} left)',
+    buy: 'Buy',
     draw: 'Draw',
-    claimPrize: 'Claim prize (100%)',
-    claimProceeds: 'Claim proceeds (1% fee)',
+    claimPrize: 'Claim prize',
+    claimProceeds: 'Claim proceeds',
     claimProceedsHint: 'Raised {raised} {token} · fee {fee} · net {net}',
     refund: 'Refund',
     toastSharesRange: 'Shares must be {min}–{max}',
