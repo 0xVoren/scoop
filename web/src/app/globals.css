@@ -624,6 +624,15 @@ kbd {
   gap: 8px;
 }
 
+.odds {
+  margin: 0;
+}
+
+.odds-sub {
+  display: block;
+  margin-top: 2px;
+}
+
 .btn.touch,
 .input.touch {
   min-height: 40px;

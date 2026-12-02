@@ -26,7 +26,7 @@ import { useTokenDecimals } from '@/hooks/useTokenDecimals'
 import { appChain } from '@/lib/chains'
 import { useT } from '@/lib/i18n'
 import { pingKeeperTrigger } from '@/lib/keeper'
-import { isNative, RaffleStatus, scoopAddress } from '@/lib/scoop'
+import { isNative, RaffleStatus, scoopAddress, selloutOdds } from '@/lib/scoop'
 import { formatAmount, sameAddress, shortAddress, tokenLabel } from '@/lib/tokens'
 import { toastTxError, toastTxOk } from '@/lib/tx'
 
@@ -34,6 +34,28 @@ import { toastTxError, toastTxOk } from '@/lib/tx'
 export type RaffleView = EvmRaffleView
 
 /** Treat as unlimited if allowance covers all remaining shares many times over, or is max. */
+function SelloutOdds({
+  totalShares,
+  heldShares,
+  count,
+  compact = false,
+}: {
+  totalShares: number
+  heldShares: number
+  count: string
+  compact?: boolean
+}) {
+  const t = useT()
+  const odds = selloutOdds(totalShares, heldShares, Number(count))
+  if (!odds) return null
+  return (
+    <p className="odds muted small">
+      {t('oddsSellout', { n: odds.shares, total: odds.total })}
+      {!compact ? <span className="odds-sub">{t('oddsRefund')}</span> : null}
+    </p>
+  )
+}
+
 function isMaxish(allowance: bigint | undefined, need: bigint): boolean {
   if (allowance === undefined) return false
   if (allowance >= maxUint256 / BigInt(2)) return true
@@ -227,6 +249,12 @@ function SolanaRaffleActions({
             })}
             {balanceLow ? ` · ${t('buyBalanceLow')}` : null}
           </p>
+          <SelloutOdds
+            totalShares={raffle.totalShares}
+            heldShares={heldShares}
+            count={count}
+            compact={compact}
+          />
         </div>
       )}
 
@@ -639,6 +667,12 @@ function EvmRaffleActions({
             })}
             {balanceLow ? ` · ${t('buyBalanceLow')}` : null}
           </p>
+          <SelloutOdds
+            totalShares={raffle.totalShares}
+            heldShares={heldShares}
+            count={count}
+            compact={compact}
+          />
         </div>
       )}
 

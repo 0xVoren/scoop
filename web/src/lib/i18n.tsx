@@ -120,6 +120,8 @@ const dict = {
     meLogsFallback: '事件查询失败，已回退为扫描近期场次（可能不全）。',
     buyCost: '合计 {a} {token}',
     buyBalanceLow: '余额不足',
+    oddsSellout: '售罄后中奖概率 {n}/{total}',
+    oddsRefund: '截止前没卖完，已付金额全额退回，不收协议费。中奖的那一份拿走全部奖池。',
     drawWaitBlocks: '还需约 {n} 块',
     drawWaitSlots: '还需约 {n} 个 slot',
     drawReady: '可以开奖',
@@ -354,6 +356,9 @@ const dict = {
     meLogsFallback: 'Event query failed; fell back to scanning recent raffles (may be incomplete).',
     buyCost: 'Total {a} {token}',
     buyBalanceLow: 'Insufficient balance',
+    oddsSellout: 'Chance if sold out: {n}/{total}',
+    oddsRefund:
+      'Unsold by the deadline: full refund, no fee. The winning share takes the entire prize.',
     drawWaitBlocks: '~{n} blocks left',
     drawWaitSlots: '~{n} slots left',
     drawReady: 'Ready to draw',

@@ -11,6 +11,24 @@ export const scoopAddress = (process.env.NEXT_PUBLIC_SCOOP_DIAMOND ??
 
 export const FEE_DENOMINATOR = BigInt(100)
 
+/**
+ * Shares the buyer would hold if this purchase fills and the raffle sells out.
+ * Chance of winning is that count over totalShares (one winning index).
+ * Returns null when the typed count is not a whole share inside the cap.
+ */
+export function selloutOdds(
+  totalShares: number,
+  heldShares: number,
+  buying: number,
+): { shares: number; total: number } | null {
+  if (!Number.isInteger(totalShares) || totalShares < 1) return null
+  if (!Number.isInteger(buying) || buying < 1) return null
+  const held = Number.isInteger(heldShares) && heldShares > 0 ? heldShares : 0
+  const shares = held + buying
+  if (shares > totalShares) return null
+  return { shares, total: totalShares }
+}
+
 export enum RaffleStatus {
   Selling = 0,
   SoldOut = 1,
