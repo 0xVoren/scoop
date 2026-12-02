@@ -162,7 +162,7 @@ function RaffleDetailInner() {
           </div>
         </div>
 
-        <div className="box">
+        <div className="box deal">
           <div className="box-h">
             <h2>{t('detailActions')}</h2>
           </div>

@@ -67,6 +67,13 @@ const dict = {
     homeLeadSolana:
       '仅展示可买入或待开奖的场次（链上 Raffle 账户全量发现）。已结算见下方归档或「我的」。',
     homeCreate: '创建场次',
+    homeRule: '选一场买入。售罄后按你持有的份数开奖；截止前没卖完，已付金额全额退回。',
+    homeRuleSolana: '选一场买入。售罄后按你持有的份数开奖；截止前没卖完，已付金额全额退回。',
+    stepsTitle: '怎么参加',
+    stepBuy: '买入。售罄后，你持有的份数除以总份数，就是中奖概率。',
+    stepDraw: '开奖。过了延迟区块后，任何人都可以开奖。中奖的那一份拿走全部奖池。',
+    stepDrawSolana: '开奖。过了延迟 slot 后，任何人都可以开奖。中奖的那一份拿走全部奖池。',
+    stepRefund: '没卖完。截止前未售罄，买家全额退款，创建者取回奖池，不收协议费。',
     homeLoading: '加载场次…',
     homeEmpty: '暂无场次。部署合约并配置 NEXT_PUBLIC_SCOOP_DIAMOND 后，再创建第一场。',
     homeEmptySolana: '暂无场次。部署程序并配置 NEXT_PUBLIC_SOLANA_PROGRAM_ID 后，再创建第一场。',
@@ -86,9 +93,9 @@ const dict = {
     aboutMe: '我的购买与领奖',
     aboutSource: 'GitHub 源码',
     aboutProtocol: 'PROTOCOL',
-    contractTitle: 'BSC 合约（测试网）',
+    contractTitle: '合约 · {net}',
     contractUnset: '未配置 NEXT_PUBLIC_SCOOP_DIAMOND',
-    programTitle: 'Solana 程序（devnet）',
+    programTitle: '程序 · {net}',
     programUnset: '未配置 NEXT_PUBLIC_SOLANA_PROGRAM_ID',
     rulesTitle: '规则摘要',
     rulesBody:
@@ -228,11 +235,10 @@ const dict = {
     statusUnknown: '未知',
 
     footBrand: 'Scoop',
-    footRule:
-      '中奖者领取全部奖池；创建者收取销售收入的 99%（协议费 1%）。当前为测试网部署，请自行核验合约与程序地址。',
+    footRule: '中奖者领取全部奖池；创建者收取销售收入的 99%（协议费 1%）。请核验当前网络上的地址。',
     footNetwork: '网络：{evm} · Solana {sol}',
-    footDiamond: 'BSC Diamond（测试网）',
-    footProgram: 'Solana Program（devnet）',
+    footDiamond: '合约 · {net}',
+    footProgram: '程序 · {net}',
     footLinksAria: '源码与浏览器',
     footGitHub: 'GitHub',
     footBscScan: 'BscScan',
@@ -300,6 +306,17 @@ const dict = {
     homeLeadSolana:
       'Buyable or awaiting-draw raffles only (discovered via on-chain Raffle accounts). Settled: archive below or Me.',
     homeCreate: 'Create raffle',
+    homeRule:
+      'Pick a raffle and buy shares. If it sells out, your shares over the total are your chance. Unsold by the deadline, you are refunded in full.',
+    homeRuleSolana:
+      'Pick a raffle and buy shares. If it sells out, your shares over the total are your chance. Unsold by the deadline, you are refunded in full.',
+    stepsTitle: 'How it works',
+    stepBuy: 'Buy. If it sells out, shares you hold divided by the total is your chance.',
+    stepDraw: 'Draw. After the delay, anyone can draw. The winning share takes the entire prize.',
+    stepDrawSolana:
+      'Draw. After the delay, anyone can draw. The winning share takes the entire prize.',
+    stepRefund:
+      'Unsold. If the deadline passes first, buyers are refunded and the creator recovers the prize. No fee.',
     homeLoading: 'Loading raffles…',
     homeEmpty:
       'No raffles yet. Deploy the Diamond and configure NEXT_PUBLIC_SCOOP_DIAMOND, then create the first one.',
@@ -321,9 +338,9 @@ const dict = {
     aboutMe: 'My purchases & claims',
     aboutSource: 'GitHub source',
     aboutProtocol: 'PROTOCOL',
-    contractTitle: 'BSC contract (testnet)',
+    contractTitle: 'Contract · {net}',
     contractUnset: 'NEXT_PUBLIC_SCOOP_DIAMOND not set',
-    programTitle: 'Solana program (devnet)',
+    programTitle: 'Program · {net}',
     programUnset: 'NEXT_PUBLIC_SOLANA_PROGRAM_ID not set',
     rulesTitle: 'Rules',
     rulesBody:
@@ -467,10 +484,10 @@ const dict = {
 
     footBrand: 'Scoop',
     footRule:
-      'Winner claims the full prize; creator keeps 99% of sales (1% protocol fee). Testnet deployment — verify contract and program addresses yourself.',
+      'The winner takes the full prize. The creator receives 99% of proceeds (1% protocol fee). Verify the addresses on the network you are using.',
     footNetwork: 'Networks: {evm} · Solana {sol}',
-    footDiamond: 'BSC Diamond (testnet)',
-    footProgram: 'Solana program (devnet)',
+    footDiamond: 'Contract · {net}',
+    footProgram: 'Program · {net}',
     footLinksAria: 'Source and explorers',
     footGitHub: 'GitHub',
     footBscScan: 'BscScan',

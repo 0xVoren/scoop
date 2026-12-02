@@ -1,30 +1,15 @@
 'use client'
 
 import Link from 'next/link'
-import { solanaProgramId } from '@/chain/env'
+import { resolveSolanaChainId, solanaClusterLabel, solanaProgramId } from '@/chain/env'
 import { useChainFamily } from '@/chain/selection'
 import { CopyableAddress } from '@/components/copyable-address'
 import { RaffleCard } from '@/components/raffle-card'
 import { useRaffleList } from '@/hooks/useRaffleList'
+import { chainLabel, explorerAddressUrl } from '@/lib/chains'
 import { useT } from '@/lib/i18n'
 import { scoopAddress } from '@/lib/scoop'
-import {
-  bscDiamondExplorerUrl,
-  GITHUB_REPO,
-  PROTOCOL_DOC,
-  solanaProgramExplorerUrl,
-} from '@/lib/site'
-
-function HeroMark() {
-  return (
-    <svg className="mark hero-mark" viewBox="0 0 24 24" aria-hidden="true">
-      <path d="M9 20V3.6" />
-      <path d="M9 14.4C9 10 15.4 10.5 15.4 6.8" />
-      <circle className="d" cx="9" cy="20" r="2.4" />
-      <circle className="e" cx="15.4" cy="5.1" r="1.8" />
-    </svg>
-  )
-}
+import { solanaProgramExplorerUrl } from '@/lib/site'
 
 const ZERO = '0x0000000000000000000000000000000000000000'
 
@@ -50,37 +35,18 @@ export default function HomePage() {
 
   return (
     <>
-      <section className="hero" aria-label={t('heroAria')}>
-        <div className="hero-copy">
-          <p className="hero-brand">Scoop</p>
-          <h1 className="hero-headline">{t('heroHeadline')}</h1>
-          <p className="hero-lead">{t('heroLead')}</p>
-          <div className="hero-ctas">
-            <a href="#live" className="btn primary lg">
-              {t('heroCtaLive')}
-            </a>
-            <Link href="/create" className="btn lg">
-              {t('heroCtaCreate')}
-            </Link>
-          </div>
+      <header className="board-head" id="live">
+        <div>
+          <h1>{t('homeTitle')}</h1>
+          <p>{family === 'solana' ? t('homeRuleSolana') : t('homeRule')}</p>
         </div>
-        <div className="hero-visual" aria-hidden="true">
-          <HeroMark />
-        </div>
-      </section>
+        <Link href="/create" className="btn primary">
+          {t('homeCreate')}
+        </Link>
+      </header>
 
       <div className="layout">
         <div>
-          <div className="section-h" id="live">
-            <div>
-              <h2>{t('homeTitle')}</h2>
-              <p>{family === 'solana' ? t('homeLeadSolana') : t('homeLead')}</p>
-            </div>
-            <Link href="/create" className="btn primary sm">
-              {t('homeCreate')}
-            </Link>
-          </div>
-
           {family === 'solana' && incomplete && (
             <p className="flash warn" style={{ marginBottom: 16 }}>
               {t('homeSolanaIndexHint')}
@@ -173,36 +139,28 @@ export default function HomePage() {
 
         <aside className="side" aria-label={t('sideAria')}>
           <div className="sect">
-            <h2>{t('aboutTitle')}</h2>
-            <p>{family === 'solana' ? t('aboutBodySolana') : t('aboutBody')}</p>
-            <ul className="links">
-              <li>
-                <Link href="/create">{t('aboutCreate')}</Link>
-              </li>
-              <li>
-                <Link href="/me">{t('aboutMe')}</Link>
-              </li>
-              <li>
-                <a href={GITHUB_REPO} target="_blank" rel="noopener noreferrer">
-                  {t('aboutSource')}
-                </a>
-              </li>
-              <li>
-                <a href={PROTOCOL_DOC} target="_blank" rel="noopener noreferrer">
-                  {t('aboutProtocol')}
-                </a>
-              </li>
-            </ul>
+            <h2>{t('stepsTitle')}</h2>
+            <ol className="steps">
+              <li>{t('stepBuy')}</li>
+              <li>{family === 'solana' ? t('stepDrawSolana') : t('stepDraw')}</li>
+              <li>{t('stepRefund')}</li>
+            </ol>
           </div>
           <div className="sect">
-            <h2>{family === 'solana' ? t('programTitle') : t('contractTitle')}</h2>
+            <h2>
+              {family === 'solana'
+                ? t('programTitle', { net: solanaClusterLabel() })
+                : t('contractTitle', { net: chainLabel })}
+            </h2>
             {entryOk ? (
               <CopyableAddress
                 value={entry}
                 href={
                   family === 'solana'
-                    ? solanaProgramExplorerUrl(entry)
-                    : bscDiamondExplorerUrl(entry)
+                    ? resolveSolanaChainId() === 'solana-local'
+                      ? undefined
+                      : solanaProgramExplorerUrl(entry)
+                    : (explorerAddressUrl(entry) ?? undefined)
                 }
                 head={family === 'solana' ? 8 : 10}
                 tail={family === 'solana' ? 6 : 8}
@@ -212,16 +170,6 @@ export default function HomePage() {
                 {family === 'solana' ? t('programUnset') : t('contractUnset')}
               </p>
             )}
-          </div>
-          <div className="sect">
-            <h2>{t('rulesTitle')}</h2>
-            <p className="muted small">
-              {family === 'solana' ? t('rulesBodySolana') : t('rulesBody')}
-            </p>
-          </div>
-          <div className="sect">
-            <h2>{t('statusTitle')}</h2>
-            <p className="muted small">{t('statusBody')}</p>
           </div>
         </aside>
       </div>

@@ -29,52 +29,54 @@ export function RaffleCard(p: Props) {
 
   return (
     <article className="raffle-card">
-      <div className="raffle-card-top">
-        <Link href={href} className="order-id raffle-card-link">
-          #{orderId.toString()}
-        </Link>
-        <div className="raffle-card-tags">
-          <span className={`label ${statusTone(uiStatus)}`}>{t(statusMessageKey(uiStatus))}</span>
-          {creatorOnly && <span className="label blue">{t('meCreatorTag')}</span>}
-          {outcome === 'won' && <span className="label green">{t('outcomeWon')}</span>}
-          {outcome === 'lost' && <span className="label red">{t('outcomeLost')}</span>}
-          {outcome === 'pending' && uiStatus === RaffleStatus.SoldOut && (
-            <span className="label amber">{t('outcomePending')}</span>
-          )}
+      <div className="raffle-main">
+        <div className="raffle-card-top">
+          <Link href={href} className="order-id raffle-card-link">
+            #{orderId.toString()}
+          </Link>
+          <div className="raffle-card-tags">
+            <span className={`label ${statusTone(uiStatus)}`}>{t(statusMessageKey(uiStatus))}</span>
+            {creatorOnly && <span className="label blue">{t('meCreatorTag')}</span>}
+            {outcome === 'won' && <span className="label green">{t('outcomeWon')}</span>}
+            {outcome === 'lost' && <span className="label red">{t('outcomeLost')}</span>}
+            {outcome === 'pending' && uiStatus === RaffleStatus.SoldOut && (
+              <span className="label amber">{t('outcomePending')}</span>
+            )}
+          </div>
         </div>
-      </div>
-      <h3>
-        <Link href={href} className="raffle-card-link">
-          {formatAmount(p.prizeAmount, prizeDec)} {tokenLabel(p.prizeToken)}
-        </Link>
-      </h3>
-      <p className="muted small">
-        <span className="num">
-          {formatAmount(p.pricePerShare, payDec)} {tokenLabel(p.paymentToken)}
-        </span>{' '}
-        {t('cardPerShare', { n: p.totalShares })}
-      </p>
-      <div
-        className="progress"
-        role="progressbar"
-        aria-valuenow={pct}
-        aria-valuemin={0}
-        aria-valuemax={100}
-      >
-        <div className="progress-bar" style={{ width: `${pct}%` }} />
-      </div>
-      <p className="muted small">
-        <span className="num">
-          {p.soldShares}/{p.totalShares}
-        </span>{' '}
-        {t('cardDeadline', { d: deadline.toLocaleString(dateLocale) })}
-      </p>
-      {myShares !== undefined && myShares > 0 && (
+        <h3>
+          <Link href={href} className="raffle-card-link">
+            {formatAmount(p.prizeAmount, prizeDec)} {tokenLabel(p.prizeToken)}
+          </Link>
+        </h3>
         <p className="muted small">
-          {t('myShares')}
-          <span className="num">{myShares}</span>
+          <span className="num">
+            {formatAmount(p.pricePerShare, payDec)} {tokenLabel(p.paymentToken)}
+          </span>{' '}
+          {t('cardPerShare', { n: p.totalShares })}
         </p>
-      )}
+        <div
+          className="progress"
+          role="progressbar"
+          aria-valuenow={pct}
+          aria-valuemin={0}
+          aria-valuemax={100}
+        >
+          <div className="progress-bar" style={{ width: `${pct}%` }} />
+        </div>
+        <p className="muted small">
+          <span className="num">
+            {p.soldShares}/{p.totalShares}
+          </span>{' '}
+          {t('cardDeadline', { d: deadline.toLocaleString(dateLocale) })}
+        </p>
+        {myShares !== undefined && myShares > 0 && (
+          <p className="muted small">
+            {t('myShares')}
+            <span className="num">{myShares}</span>
+          </p>
+        )}
+      </div>
       <div className="raffle-card-buy">
         <RaffleActions
           orderId={orderId}
