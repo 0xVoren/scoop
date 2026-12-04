@@ -5,7 +5,7 @@ import { RaffleActions, type RaffleView } from '@/components/raffle-actions'
 import { useTokenDecimals } from '@/hooks/useTokenDecimals'
 import { useI18n } from '@/lib/i18n'
 import { rafflePath } from '@/lib/paths'
-import { effectiveStatus, statusMessageKey, statusTone } from '@/lib/scoop'
+import { effectiveStatus, RaffleStatus, statusMessageKey, statusTone } from '@/lib/scoop'
 import { formatAmount, tokenLabel } from '@/lib/tokens'
 
 type Props = RaffleView & {
@@ -28,7 +28,16 @@ export function RaffleCard(p: Props) {
   const payDec = useTokenDecimals(p.paymentToken)
 
   return (
-    <article className="raffle-card">
+    <article
+      className="raffle-card"
+      data-state={
+        uiStatus === RaffleStatus.Selling
+          ? 'selling'
+          : uiStatus === RaffleStatus.SoldOut
+            ? 'draw'
+            : 'settled'
+      }
+    >
       <div className="raffle-main">
         <div className="raffle-card-top">
           <Link href={href} className="order-id raffle-card-link">
@@ -41,6 +50,7 @@ export function RaffleCard(p: Props) {
             {outcome === 'lost' && <span className="label red">{t('outcomeLost')}</span>}
           </div>
         </div>
+        <p className="prize-k">{t('detailPrize')}</p>
         <h3>
           <Link href={href} className="raffle-card-link">
             {formatAmount(p.prizeAmount, prizeDec)} {tokenLabel(p.prizeToken)}

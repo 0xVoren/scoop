@@ -624,11 +624,35 @@ kbd {
 
 .odds {
   margin: 0;
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 650;
+}
+
+.prize-k {
+  margin: 8px 0 0;
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  color: var(--ink-3);
+}
+
+.raffle-card[data-state="selling"] {
+  box-shadow:
+    inset 3px 0 0 var(--acc),
+    var(--shadow);
+}
+
+.raffle-card[data-state="draw"] {
+  box-shadow:
+    inset 3px 0 0 var(--warn),
+    var(--shadow);
 }
 
 .odds-sub {
   display: block;
   margin-top: 2px;
+  font-weight: 400;
+  color: var(--ink-2);
 }
 
 .btn.touch,

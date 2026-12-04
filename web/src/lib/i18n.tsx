@@ -69,10 +69,10 @@ const dict = {
     homeRule: '只列出还能买，或已经售罄、等开奖的场次。',
     homeRuleSolana: '只列出还能买，或已经售罄、等开奖的场次。',
     stepsTitle: '怎么参加',
-    stepBuy: '买入。售罄后，你持有的份数除以总份数，就是中奖概率。',
-    stepDraw: '开奖。过了延迟区块后，任何人都可以开奖。中奖的那一份拿走全部奖池。',
-    stepDrawSolana: '开奖。过了延迟 slot 后，任何人都可以开奖。中奖的那一份拿走全部奖池。',
-    stepRefund: '没卖完。截止前未售罄，买家全额退款，创建者取回奖池，不收协议费。',
+    stepBuy: '买入。你买的份数，就是售罄后的中奖机会。',
+    stepDraw: '开奖。售罄后再等几个区块，谁都可以点。中奖份拿走全部奖池。',
+    stepDrawSolana: '开奖。售罄后再等几个 slot，谁都可以点。中奖份拿走全部奖池。',
+    stepRefund: '退款。截止前没卖完，钱和奖池都退回，不收费。',
     homeLoading: '加载场次…',
     homeEmpty: '暂无场次。部署合约并配置 NEXT_PUBLIC_SCOOP_DIAMOND 后，再创建第一场。',
     homeEmptySolana: '暂无场次。部署程序并配置 NEXT_PUBLIC_SOLANA_PROGRAM_ID 后，再创建第一场。',
@@ -304,12 +304,10 @@ const dict = {
     homeRuleSolana:
       'Only raffles you can still buy, or that have sold out and are waiting for a draw.',
     stepsTitle: 'How it works',
-    stepBuy: 'Buy. If it sells out, shares you hold divided by the total is your chance.',
-    stepDraw: 'Draw. After the delay, anyone can draw. The winning share takes the entire prize.',
-    stepDrawSolana:
-      'Draw. After the delay, anyone can draw. The winning share takes the entire prize.',
-    stepRefund:
-      'Unsold. If the deadline passes first, buyers are refunded and the creator recovers the prize. No fee.',
+    stepBuy: 'Buy. The shares you hold are your chance once it sells out.',
+    stepDraw: 'Draw. After a few blocks, anyone can draw. The winning share takes the prize.',
+    stepDrawSolana: 'Draw. After a few slots, anyone can draw. The winning share takes the prize.',
+    stepRefund: 'Refund. If it does not sell out, the money and the prize come back. No fee.',
     homeLoading: 'Loading raffles…',
     homeEmpty:
       'No raffles yet. Deploy the Diamond and configure NEXT_PUBLIC_SCOOP_DIAMOND, then create the first one.',

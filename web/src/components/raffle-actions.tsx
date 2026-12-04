@@ -1,6 +1,8 @@
 'use client'
 
+import { useConnectModal } from '@rainbow-me/rainbowkit'
 import { useConnection, useWallet } from '@solana/wallet-adapter-react'
+import { useWalletModal } from '@solana/wallet-adapter-react-ui'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { toast } from 'sonner'
 import { erc20Abi, maxUint256 } from 'viem'
@@ -49,7 +51,7 @@ function SelloutOdds({
   const odds = selloutOdds(totalShares, heldShares, Number(count))
   if (!odds) return null
   return (
-    <p className="odds muted small">
+    <p className="odds">
       {t('oddsSellout', { n: odds.shares, total: odds.total })}
       {!compact ? <span className="odds-sub">{t('oddsRefund')}</span> : null}
     </p>
@@ -78,6 +80,7 @@ function SolanaRaffleActions({
 }) {
   const t = useT()
   const { publicKey, connected } = useWallet()
+  const { setVisible } = useWalletModal()
   const { connection } = useConnection()
   const writes = useSolanaWrites()
   const [count, setCount] = useState('1')
@@ -238,10 +241,10 @@ function SolanaRaffleActions({
             <button
               className="btn primary touch"
               type="button"
-              disabled={pending || balanceLow || countBad}
-              onClick={() => void run('buy')}
+              disabled={countBad || (Boolean(address) && (pending || balanceLow))}
+              onClick={() => (address ? void run('buy') : setVisible(true))}
             >
-              {t('buy')}
+              {address || countBad ? t('buy') : t('connect')}
             </button>
           </div>
           {countBad ? (
@@ -271,10 +274,10 @@ function SolanaRaffleActions({
           <button
             className="btn primary touch"
             type="button"
-            disabled={pending || (slotsLeft !== null && slotsLeft > 0)}
-            onClick={() => void run('draw')}
+            disabled={(slotsLeft !== null && slotsLeft > 0) || (Boolean(address) && pending)}
+            onClick={() => (address ? void run('draw') : setVisible(true))}
           >
-            {t('draw')}
+            {address || (slotsLeft !== null && slotsLeft > 0) ? t('draw') : t('connect')}
           </button>
           {slotsLeft !== null && slotsLeft > 0 && (
             <p className="muted small">{t('drawWaitSlots', { n: slotsLeft })}</p>
@@ -390,6 +393,7 @@ function EvmRaffleActions({
 }) {
   const t = useT()
   const { address } = useAccount()
+  const { openConnectModal } = useConnectModal()
   const { requireChain } = useRequireChain()
   const publicClient = usePublicClient({ chainId: appChain.id })
   const [count, setCount] = useState('1')
@@ -659,14 +663,13 @@ function EvmRaffleActions({
               className="btn primary touch"
               type="button"
               disabled={
-                isPending ||
-                balanceLow ||
                 countBad ||
-                (needsApprove && (allowance ?? BigInt(0)) < buyCost)
+                (Boolean(address) &&
+                  (isPending || balanceLow || (needsApprove && (allowance ?? BigInt(0)) < buyCost)))
               }
-              onClick={buy}
+              onClick={() => (address ? buy() : openConnectModal?.())}
             >
-              {t('buy')}
+              {address || countBad ? t('buy') : t('connect')}
             </button>
           </div>
           {countBad ? (
@@ -696,10 +699,10 @@ function EvmRaffleActions({
           <button
             className="btn primary touch"
             type="button"
-            disabled={isPending || (blocksLeft !== null && blocksLeft > 0)}
-            onClick={draw}
+            disabled={(blocksLeft !== null && blocksLeft > 0) || (Boolean(address) && isPending)}
+            onClick={() => (address ? draw() : openConnectModal?.())}
           >
-            {t('draw')}
+            {address || (blocksLeft !== null && blocksLeft > 0) ? t('draw') : t('connect')}
           </button>
           {blocksLeft !== null && blocksLeft > 0 && (
             <p className="muted small">{t('drawWaitBlocks', { n: blocksLeft })}</p>
