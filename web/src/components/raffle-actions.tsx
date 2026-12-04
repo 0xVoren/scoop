@@ -1,6 +1,8 @@
 'use client'
 
+import { useConnectModal } from '@rainbow-me/rainbowkit'
 import { useConnection, useWallet } from '@solana/wallet-adapter-react'
+import { useWalletModal } from '@solana/wallet-adapter-react-ui'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { toast } from 'sonner'
 import { erc20Abi, maxUint256 } from 'viem'
@@ -26,7 +28,7 @@ import { useTokenDecimals } from '@/hooks/useTokenDecimals'
 import { appChain } from '@/lib/chains'
 import { useT } from '@/lib/i18n'
 import { pingKeeperTrigger } from '@/lib/keeper'
-import { isNative, RaffleStatus, scoopAddress } from '@/lib/scoop'
+import { isNative, RaffleStatus, scoopAddress, selloutOdds } from '@/lib/scoop'
 import { formatAmount, sameAddress, shortAddress, tokenLabel } from '@/lib/tokens'
 import { toastTxError, toastTxOk } from '@/lib/tx'
 
@@ -34,6 +36,28 @@ import { toastTxError, toastTxOk } from '@/lib/tx'
 export type RaffleView = EvmRaffleView
 
 /** Treat as unlimited if allowance covers all remaining shares many times over, or is max. */
+function SelloutOdds({
+  totalShares,
+  heldShares,
+  count,
+  compact = false,
+}: {
+  totalShares: number
+  heldShares: number
+  count: string
+  compact?: boolean
+}) {
+  const t = useT()
+  const odds = selloutOdds(totalShares, heldShares, Number(count))
+  if (!odds) return null
+  return (
+    <p className="odds">
+      {t('oddsSellout', { n: odds.shares, total: odds.total })}
+      {!compact ? <span className="odds-sub">{t('oddsRefund')}</span> : null}
+    </p>
+  )
+}
+
 function isMaxish(allowance: bigint | undefined, need: bigint): boolean {
   if (allowance === undefined) return false
   if (allowance >= maxUint256 / BigInt(2)) return true
@@ -56,6 +80,7 @@ function SolanaRaffleActions({
 }) {
   const t = useT()
   const { publicKey, connected } = useWallet()
+  const { setVisible } = useWalletModal()
   const { connection } = useConnection()
   const writes = useSolanaWrites()
   const [count, setCount] = useState('1')
@@ -70,6 +95,8 @@ function SolanaRaffleActions({
   const { data: slot } = useSolanaSlot(raffle.status === RaffleStatus.SoldOut)
 
   const remaining = raffle.totalShares - raffle.soldShares
+  const typedShares = Number(count)
+  const countBad = !Number.isInteger(typedShares) || typedShares < 1 || typedShares > remaining
   const now = Math.floor(Date.now() / 1000)
   const expired = now > Number(raffle.deadline) && raffle.status === RaffleStatus.Selling
   // Contract: TooEarly when slot <= eligible; first valid head is eligible + 1.
@@ -214,19 +241,31 @@ function SolanaRaffleActions({
             <button
               className="btn primary touch"
               type="button"
-              disabled={pending || balanceLow}
-              onClick={() => void run('buy')}
+              disabled={countBad || (Boolean(address) && (pending || balanceLow))}
+              onClick={() => (address ? void run('buy') : setVisible(true))}
             >
-              {t('buy', { n: remaining })}
+              {address || countBad ? t('buy') : t('connect')}
             </button>
           </div>
-          <p className={`muted small${balanceLow ? ' warn-text' : ''}`}>
-            {t('buyCost', {
-              a: formatAmount(buyCost, payDecimals),
-              token: payToken,
-            })}
-            {balanceLow ? ` · ${t('buyBalanceLow')}` : null}
-          </p>
+          {countBad ? (
+            <p className="muted small warn-text">{t('toastSharesLeft')}</p>
+          ) : (
+            <>
+              <p className={`muted small${balanceLow ? ' warn-text' : ''}`}>
+                {t('buyCost', {
+                  a: formatAmount(buyCost, payDecimals),
+                  token: payToken,
+                })}
+                {balanceLow ? ` · ${t('buyBalanceLow')}` : null}
+              </p>
+              <SelloutOdds
+                totalShares={raffle.totalShares}
+                heldShares={heldShares}
+                count={count}
+                compact={compact}
+              />
+            </>
+          )}
         </div>
       )}
 
@@ -235,15 +274,13 @@ function SolanaRaffleActions({
           <button
             className="btn primary touch"
             type="button"
-            disabled={pending || (slotsLeft !== null && slotsLeft > 0)}
-            onClick={() => void run('draw')}
+            disabled={(slotsLeft !== null && slotsLeft > 0) || (Boolean(address) && pending)}
+            onClick={() => (address ? void run('draw') : setVisible(true))}
           >
-            {t('drawSlot', { n: drawTargetSlot })}
+            {address || (slotsLeft !== null && slotsLeft > 0) ? t('draw') : t('connect')}
           </button>
-          {slotsLeft !== null && (
-            <p className="muted small">
-              {slotsLeft > 0 ? t('drawWaitSlots', { n: slotsLeft }) : t('drawReady')}
-            </p>
+          {slotsLeft !== null && slotsLeft > 0 && (
+            <p className="muted small">{t('drawWaitSlots', { n: slotsLeft })}</p>
           )}
         </div>
       )}
@@ -276,16 +313,14 @@ function SolanaRaffleActions({
             >
               {t('claimProceeds')}
             </button>
-            {!compact && (
-              <p className="muted small">
-                {t('claimProceedsHint', {
-                  raised: formatAmount(raised, payDecimals),
-                  fee: formatAmount(fee, payDecimals),
-                  net: formatAmount(netProceeds, payDecimals),
-                  token: payToken,
-                })}
-              </p>
-            )}
+            <p className="muted small">
+              {t('claimProceedsHint', {
+                raised: formatAmount(raised, payDecimals),
+                fee: formatAmount(fee, payDecimals),
+                net: formatAmount(netProceeds, payDecimals),
+                token: payToken,
+              })}
+            </p>
           </div>
         )}
 
@@ -358,6 +393,7 @@ function EvmRaffleActions({
 }) {
   const t = useT()
   const { address } = useAccount()
+  const { openConnectModal } = useConnectModal()
   const { requireChain } = useRequireChain()
   const publicClient = usePublicClient({ chainId: appChain.id })
   const [count, setCount] = useState('1')
@@ -374,6 +410,8 @@ function EvmRaffleActions({
   })
 
   const remaining = raffle.totalShares - raffle.soldShares
+  const typedShares = Number(count)
+  const countBad = !Number.isInteger(typedShares) || typedShares < 1 || typedShares > remaining
   const now = Math.floor(Date.now() / 1000)
   const expired = now > Number(raffle.deadline) && raffle.status === RaffleStatus.Selling
   const eligibleBlock = Number(raffle.soldOutBlock) + raffle.drawDelayBlocks
@@ -596,7 +634,7 @@ function EvmRaffleActions({
 
       {selling && (
         <div className="buy-stack">
-          {needsApprove && address && (
+          {needsApprove && address && !maxApproved && (
             <button
               className={`btn touch${maxApproved ? '' : ' primary'}`}
               type="button"
@@ -625,20 +663,34 @@ function EvmRaffleActions({
               className="btn primary touch"
               type="button"
               disabled={
-                isPending || balanceLow || (needsApprove && (allowance ?? BigInt(0)) < buyCost)
+                countBad ||
+                (Boolean(address) &&
+                  (isPending || balanceLow || (needsApprove && (allowance ?? BigInt(0)) < buyCost)))
               }
-              onClick={buy}
+              onClick={() => (address ? buy() : openConnectModal?.())}
             >
-              {t('buy', { n: remaining })}
+              {address || countBad ? t('buy') : t('connect')}
             </button>
           </div>
-          <p className={`muted small${balanceLow ? ' warn-text' : ''}`}>
-            {t('buyCost', {
-              a: formatAmount(buyCost, payDecimals),
-              token: payToken,
-            })}
-            {balanceLow ? ` · ${t('buyBalanceLow')}` : null}
-          </p>
+          {countBad ? (
+            <p className="muted small warn-text">{t('toastSharesLeft')}</p>
+          ) : (
+            <>
+              <p className={`muted small${balanceLow ? ' warn-text' : ''}`}>
+                {t('buyCost', {
+                  a: formatAmount(buyCost, payDecimals),
+                  token: payToken,
+                })}
+                {balanceLow ? ` · ${t('buyBalanceLow')}` : null}
+              </p>
+              <SelloutOdds
+                totalShares={raffle.totalShares}
+                heldShares={heldShares}
+                count={count}
+                compact={compact}
+              />
+            </>
+          )}
         </div>
       )}
 
@@ -647,15 +699,13 @@ function EvmRaffleActions({
           <button
             className="btn primary touch"
             type="button"
-            disabled={isPending || (blocksLeft !== null && blocksLeft > 0)}
-            onClick={draw}
+            disabled={(blocksLeft !== null && blocksLeft > 0) || (Boolean(address) && isPending)}
+            onClick={() => (address ? draw() : openConnectModal?.())}
           >
-            {t('draw', { n: drawTargetBlock })}
+            {address || (blocksLeft !== null && blocksLeft > 0) ? t('draw') : t('connect')}
           </button>
-          {blocksLeft !== null && (
-            <p className="muted small">
-              {blocksLeft > 0 ? t('drawWaitBlocks', { n: blocksLeft }) : t('drawReady')}
-            </p>
+          {blocksLeft !== null && blocksLeft > 0 && (
+            <p className="muted small">{t('drawWaitBlocks', { n: blocksLeft })}</p>
           )}
         </div>
       )}
@@ -686,16 +736,14 @@ function EvmRaffleActions({
             >
               {t('claimProceeds')}
             </button>
-            {!compact && (
-              <p className="muted small">
-                {t('claimProceedsHint', {
-                  raised: formatAmount(raised, payDecimals),
-                  fee: formatAmount(fee, payDecimals),
-                  net: formatAmount(netProceeds, payDecimals),
-                  token: payToken,
-                })}
-              </p>
-            )}
+            <p className="muted small">
+              {t('claimProceedsHint', {
+                raised: formatAmount(raised, payDecimals),
+                fee: formatAmount(fee, payDecimals),
+                net: formatAmount(netProceeds, payDecimals),
+                token: payToken,
+              })}
+            </p>
           </div>
         )}
 

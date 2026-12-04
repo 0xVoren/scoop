@@ -1,8 +1,6 @@
 'use client'
 
-import { useConnectModal } from '@rainbow-me/rainbowkit'
 import { useWallet } from '@solana/wallet-adapter-react'
-import { useWalletModal } from '@solana/wallet-adapter-react-ui'
 import Link from 'next/link'
 import { useChainFamily } from '@/chain/selection'
 import { RaffleCard } from '@/components/raffle-card'
@@ -15,9 +13,7 @@ import { shortAddress } from '@/lib/tokens'
 export default function MePage() {
   const t = useT()
   const { family } = useChainFamily()
-  const { openConnectModal } = useConnectModal()
   const { publicKey, connected } = useWallet()
-  const { setVisible } = useWalletModal()
   const evm = useMyPurchases()
   const sol = useSolanaMyPurchases()
 
@@ -45,11 +41,7 @@ export default function MePage() {
             <Link href={userPath(address)} className="btn sm">
               {t('meCreatedLink')}
             </Link>
-          ) : (
-            <button type="button" className="btn primary sm touch" onClick={() => setVisible(true)}>
-              {t('connect')}
-            </button>
-          )}
+          ) : null}
         </div>
         {!address && <div className="empty">{t('meConnect')}</div>}
         {address && isLoading && (
@@ -66,9 +58,6 @@ export default function MePage() {
         {address && !isLoading && !hasAny && (
           <div className="empty">
             {t('meEmpty')} <Link href="/">{t('navRaffles')}</Link>
-            <p className="muted small" style={{ marginTop: 12 }}>
-              {t('meSolanaHint')} <Link href="/">{t('navRaffles')}</Link>
-            </p>
           </div>
         )}
 
@@ -134,15 +123,7 @@ export default function MePage() {
           <Link href={userPath(address)} className="btn sm">
             {t('meCreatedLink')}
           </Link>
-        ) : (
-          <button
-            type="button"
-            className="btn primary sm touch"
-            onClick={() => openConnectModal?.()}
-          >
-            {t('connect')}
-          </button>
-        )}
+        ) : null}
       </div>
 
       {!address && <div className="empty">{t('meConnect')}</div>}

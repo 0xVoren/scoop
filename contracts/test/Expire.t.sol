@@ -15,6 +15,8 @@ contract Expire is ScoopTestHelper {
 
         Raffle memory r = views.getRaffle(id);
         vm.warp(r.deadline + 1);
+        // Deadline does not flip status. Testnet unsold raffles stay Selling until refund.
+        assertEq(uint8(views.getRaffle(id).status), uint8(RaffleStatus.Selling));
 
         uint256 bobBefore = prize.balanceOf(bob);
         vm.prank(bob);

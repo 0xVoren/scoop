@@ -44,7 +44,7 @@
   --counter: rgba(74, 92, 84, 0.12);
   --shadow: 0 1px 0 rgba(19, 32, 25, 0.04);
   --display: "Anybody", "Segoe UI", sans-serif;
-  --sans: "Anybody", "Segoe UI", sans-serif;
+  --sans: "Segoe UI", "PingFang SC", "Noto Sans SC", "Microsoft YaHei", sans-serif;
   --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   --page: min(1080px, calc(100vw - 32px));
   --r: 8px;
@@ -126,8 +126,6 @@ body {
   margin: 0;
   min-height: 100vh;
   background: var(--bg);
-  background-image: var(--hero-mesh);
-  background-attachment: fixed;
   color: var(--ink);
   font: 400 15px / 1.55 var(--sans);
   font-variation-settings: "wdth" 100;
@@ -624,6 +622,39 @@ kbd {
   gap: 8px;
 }
 
+.odds {
+  margin: 0;
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 650;
+}
+
+.prize-k {
+  margin: 8px 0 0;
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  color: var(--ink-3);
+}
+
+.raffle-card[data-state="selling"] {
+  box-shadow:
+    inset 3px 0 0 var(--acc),
+    var(--shadow);
+}
+
+.raffle-card[data-state="draw"] {
+  box-shadow:
+    inset 3px 0 0 var(--warn),
+    var(--shadow);
+}
+
+.odds-sub {
+  display: block;
+  margin-top: 2px;
+  font-weight: 400;
+  color: var(--ink-2);
+}
+
 .btn.touch,
 .input.touch {
   min-height: 40px;
@@ -878,100 +909,48 @@ kbd {
   max-width: 62ch;
 }
 
-/* ——— Hero (home first viewport) ——— */
-.hero {
-  display: grid;
-  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
-  gap: 40px;
-  align-items: center;
-  min-height: min(52vh, 420px);
-  padding: 12px 0 40px;
-  margin-bottom: 8px;
-  border-bottom: 1px solid var(--rule);
-  animation: hero-in 0.7s var(--ease) both;
-}
-
-.hero-brand {
-  margin: 0 0 12px;
-  font-family: var(--display);
-  font-size: clamp(2.75rem, 8vw, 4.25rem);
-  font-weight: 700;
-  letter-spacing: -0.045em;
-  line-height: 0.95;
-  color: var(--ink);
-}
-
-.hero-headline {
-  margin: 0 0 12px;
-  font-family: var(--display);
-  font-size: clamp(1.15rem, 2.4vw, 1.45rem);
-  font-weight: 500;
-  letter-spacing: -0.02em;
-  line-height: 1.35;
-  color: var(--ink);
-  max-width: 28ch;
-}
-
-.hero-lead {
-  margin: 0 0 24px;
-  font-size: 15px;
-  line-height: 1.55;
-  color: var(--ink-2);
-  max-width: 42ch;
-}
-
-.hero-ctas {
+/* ——— Home board ——— */
+.board-head {
   display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
   flex-wrap: wrap;
-  gap: 10px;
-  align-items: center;
+  padding-bottom: 16px;
+  margin-bottom: 20px;
+  border-bottom: 1px solid var(--rule);
 }
 
-.hero-visual {
-  position: relative;
-  aspect-ratio: 1;
-  max-width: 320px;
-  width: 100%;
-  justify-self: end;
-  border-radius: 12px;
-  border: 1px solid var(--rule);
-  background:
-    linear-gradient(145deg, color-mix(in srgb, var(--acc) 8%, var(--bg-2)), var(--bg-2) 55%),
-    repeating-linear-gradient(
-      -18deg,
-      transparent,
-      transparent 11px,
-      color-mix(in srgb, var(--rule) 55%, transparent) 11px,
-      color-mix(in srgb, var(--rule) 55%, transparent) 12px
-    );
+.board-head h1 {
+  margin: 0;
+  font-family: var(--display);
+  font-size: 1.5rem;
+  font-weight: 650;
+  letter-spacing: -0.03em;
+  line-height: 1.2;
+}
+
+.board-head p {
+  margin: 6px 0 0;
+  max-width: 62ch;
+  color: var(--ink-2);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.steps {
+  margin: 0;
+  padding: 0 0 0 1.15rem;
   display: grid;
-  place-items: center;
-  overflow: hidden;
-  animation: visual-in 0.85s var(--ease) 0.12s both;
+  gap: 10px;
+  color: var(--ink);
+  font-size: 13px;
+  line-height: 1.45;
 }
 
-.hero-visual::before {
-  content: "";
-  position: absolute;
-  inset: -20%;
-  background: radial-gradient(
-    circle at 35% 40%,
-    color-mix(in srgb, var(--acc) 22%, transparent),
-    transparent 55%
-  );
-  animation: mesh-drift 14s ease-in-out infinite alternate;
-  pointer-events: none;
-}
-
-.hero-mark {
-  position: relative;
-  width: 42%;
-  height: 42%;
-  z-index: 1;
-}
-
-.hero-mark path {
-  stroke-width: 1.8;
+.steps li::marker {
+  color: var(--acc);
+  font-weight: 650;
 }
 
 .section-h {
@@ -1068,23 +1047,21 @@ kbd {
 
 .grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-  gap: 12px;
+  grid-template-columns: 1fr;
+  gap: 10px;
 }
 
 .raffle-card {
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(220px, 280px);
+  gap: 8px 20px;
+  align-items: center;
   border: 1px solid var(--rule-2);
   border-radius: var(--r);
   background: var(--bg-2);
-  padding: 16px;
+  padding: 16px 18px;
   color: inherit;
   box-shadow: var(--shadow);
-  gap: 2px;
-  transition:
-    border-color 0.2s var(--ease),
-    transform 0.2s var(--ease);
 }
 
 .raffle-card:hover {
@@ -1092,9 +1069,25 @@ kbd {
 }
 
 .raffle-card-buy {
-  margin-top: 12px;
-  padding-top: 12px;
-  border-top: 1px solid var(--rule);
+  margin: 0;
+  padding: 0 0 0 16px;
+  border-left: 1px solid var(--rule);
+}
+
+.box.deal {
+  border-color: color-mix(in srgb, var(--acc) 45%, var(--rule-2));
+}
+
+@media (max-width: 720px) {
+  .raffle-card {
+    grid-template-columns: 1fr;
+  }
+
+  .raffle-card-buy {
+    padding: 12px 0 0;
+    border-left: 0;
+    border-top: 1px solid var(--rule);
+  }
 }
 
 .actions.compact {
@@ -1111,10 +1104,12 @@ kbd {
 }
 
 .raffle-card h3 {
-  margin: 8px 0 4px;
-  font-size: 16px;
+  margin: 6px 0 2px;
+  font-size: 1.35rem;
   font-weight: 650;
-  font-family: var(--mono);
+  font-family: var(--display);
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
 }
 
 .raffle-card-top {
@@ -1164,6 +1159,10 @@ kbd {
   color: var(--ink-2);
   margin: 0 0 14px;
   font-family: var(--display);
+}
+
+.empty p {
+  margin: 0 0 12px;
 }
 
 .empty {

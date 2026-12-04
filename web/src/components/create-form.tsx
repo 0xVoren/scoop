@@ -179,7 +179,7 @@ function SolanaCreateForm() {
 
   return (
     <form className="create-form" onSubmit={onSubmit}>
-      <p className={`flash${lockedHint ? ' warn' : ''}`}>{lockedHint || t('createAllCustom')}</p>
+      {!config && <p className="flash warn">{lockedHint}</p>}
       <label>
         {t('createPrizeTokenSol')}
         <input
@@ -454,7 +454,7 @@ function EvmCreateForm() {
 
   return (
     <form className="create-form" onSubmit={onSubmit}>
-      <p className={`flash${lockedHint ? ' warn' : ''}`}>{lockedHint || t('createAllCustom')}</p>
+      {!config && <p className="flash warn">{lockedHint}</p>}
       <label>
         {t('createPrizeToken')}
         <input
@@ -531,7 +531,7 @@ function EvmCreateForm() {
         <span className="mono">{NATIVE}</span>
       </p>
       <p className="muted small">{t('assetPolicyFoTHint')}</p>
-      {needsApprove && address && (
+      {needsApprove && address && !maxApproved && (
         <button
           className={`btn touch${maxApproved ? '' : ' primary'} lg`}
           type="button"
