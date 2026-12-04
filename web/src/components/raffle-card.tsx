@@ -65,7 +65,15 @@ export function RaffleCard(p: Props) {
           <span className="num">
             {p.soldShares}/{p.totalShares}
           </span>{' '}
-          {t('cardDeadline', { d: deadline.toLocaleString(dateLocale) })}
+          {t('cardDeadline', {
+            d: deadline.toLocaleString(dateLocale, {
+              year: 'numeric',
+              month: 'numeric',
+              day: 'numeric',
+              hour: '2-digit',
+              minute: '2-digit',
+            }),
+          })}
         </p>
         {myShares !== undefined && myShares > 0 && (
           <p className="muted small">

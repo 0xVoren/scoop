@@ -21,10 +21,9 @@ const dict = {
     navCreate: '创建',
     navMe: '我的',
     meTitle: '我的',
-    meLead:
-      '待办优先（开奖 / 领奖 / 领销售收入 / 退款），历史在下。购买记录由链上 SharesPurchased 事件索引。',
-    meLeadSolana: '待办优先（开奖 / 领奖 / 退款），历史在下。购买记录由链上 BuyerRecord 账户发现。',
-    meConnect: '连接钱包后可查看已参与的场次。',
+    meLead: '需要处理的在上面。',
+    meLeadSolana: '需要处理的在上面。',
+    meConnect: '连接右上角的钱包，查看你参与的场次。',
     meLoading: '加载中…',
     meEmpty: '暂无记录。可在「进行中」购买份额，或创建一场。',
     meSolanaNoIndex:
@@ -255,11 +254,9 @@ const dict = {
     navCreate: 'Create',
     navMe: 'Me',
     meTitle: 'Me',
-    meLead:
-      'Action items first (draw / claim prize / claim proceeds / refund), then history. Purchases indexed via SharesPurchased events.',
-    meLeadSolana:
-      'Action items first (draw / claim / refund), then history. Purchases discovered via on-chain BuyerRecord accounts.',
-    meConnect: 'Connect a wallet to see raffles you joined.',
+    meLead: 'Items that need you are listed first.',
+    meLeadSolana: 'Items that need you are listed first.',
+    meConnect: 'Connect the wallet at the top right to see raffles you joined.',
     meLoading: 'Loading…',
     meEmpty: 'No records yet. Buy shares under Live, or create a raffle.',
     meSolanaNoIndex:

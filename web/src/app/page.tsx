@@ -1,17 +1,10 @@
 'use client'
 
 import Link from 'next/link'
-import { resolveSolanaChainId, solanaClusterLabel, solanaProgramId } from '@/chain/env'
 import { useChainFamily } from '@/chain/selection'
-import { CopyableAddress } from '@/components/copyable-address'
 import { RaffleCard } from '@/components/raffle-card'
 import { useRaffleList } from '@/hooks/useRaffleList'
-import { chainLabel, explorerAddressUrl } from '@/lib/chains'
 import { useT } from '@/lib/i18n'
-import { scoopAddress } from '@/lib/scoop'
-import { solanaProgramExplorerUrl } from '@/lib/site'
-
-const ZERO = '0x0000000000000000000000000000000000000000'
 
 export default function HomePage() {
   const { family } = useChainFamily()
@@ -27,11 +20,6 @@ export default function HomePage() {
     incomplete,
   } = useRaffleList()
   const t = useT()
-  const diamond = scoopAddress
-  const program = solanaProgramId()
-  const entry = family === 'solana' ? program : diamond
-  const entryOk =
-    family === 'solana' ? Boolean(entry) : Boolean(entry && entry.toLowerCase() !== ZERO)
 
   return (
     <>
@@ -40,9 +28,6 @@ export default function HomePage() {
           <h1>{t('homeTitle')}</h1>
           <p>{family === 'solana' ? t('homeRuleSolana') : t('homeRule')}</p>
         </div>
-        <Link href="/create" className="btn primary">
-          {t('homeCreate')}
-        </Link>
       </header>
 
       <div className="layout">
@@ -145,31 +130,6 @@ export default function HomePage() {
               <li>{family === 'solana' ? t('stepDrawSolana') : t('stepDraw')}</li>
               <li>{t('stepRefund')}</li>
             </ol>
-          </div>
-          <div className="sect">
-            <h2>
-              {family === 'solana'
-                ? t('programTitle', { net: solanaClusterLabel() })
-                : t('contractTitle', { net: chainLabel })}
-            </h2>
-            {entryOk ? (
-              <CopyableAddress
-                value={entry}
-                href={
-                  family === 'solana'
-                    ? resolveSolanaChainId() === 'solana-local'
-                      ? undefined
-                      : solanaProgramExplorerUrl(entry)
-                    : (explorerAddressUrl(entry) ?? undefined)
-                }
-                head={family === 'solana' ? 8 : 10}
-                tail={family === 'solana' ? 6 : 8}
-              />
-            ) : (
-              <p className="muted small">
-                {family === 'solana' ? t('programUnset') : t('contractUnset')}
-              </p>
-            )}
           </div>
         </aside>
       </div>

@@ -43,7 +43,6 @@ function RaffleDetailInner() {
   }
 
   const r = data
-  const pct = r.totalShares === 0 ? 0 : Math.round((r.soldShares / r.totalShares) * 100)
   const uiStatus = effectiveStatus(r.status, r.deadline)
   const creatorExplorer = explorerAddressUrl(r.creator)
   const tokenExplorer = isNative(r.prizeToken) ? null : explorerAddressUrl(r.prizeToken)
@@ -78,20 +77,9 @@ function RaffleDetailInner() {
         <div className="box">
           <div className="box-h">
             <h2>{t('detailBox')}</h2>
-            <span className="counter">{pct}%</span>
           </div>
           <div className="box-b">
-            <div
-              className="progress"
-              style={{ marginTop: 0 }}
-              role="progressbar"
-              aria-valuenow={pct}
-              aria-valuemin={0}
-              aria-valuemax={100}
-            >
-              <div className="progress-bar" style={{ width: `${pct}%` }} />
-            </div>
-            <div className="meta-list" style={{ marginTop: 16 }}>
+            <div className="meta-list">
               <div>
                 <span className="k">{t('detailPrize')}</span>
                 <span className="v">
@@ -113,7 +101,13 @@ function RaffleDetailInner() {
               <div>
                 <span className="k">{t('detailDeadline')}</span>
                 <span className="v">
-                  {new Date(Number(r.deadline) * 1000).toLocaleString(dateLocale)}
+                  {new Date(Number(r.deadline) * 1000).toLocaleString(dateLocale, {
+                    year: 'numeric',
+                    month: 'numeric',
+                    day: 'numeric',
+                    hour: '2-digit',
+                    minute: '2-digit',
+                  })}
                 </span>
               </div>
               <div>

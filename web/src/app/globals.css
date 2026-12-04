@@ -1131,6 +1131,10 @@ kbd {
   font-family: var(--display);
 }
 
+.empty p {
+  margin: 0 0 12px;
+}
+
 .empty {
   padding: 36px 20px;
   text-align: center;

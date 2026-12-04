@@ -92,6 +92,8 @@ function SolanaRaffleActions({
   const { data: slot } = useSolanaSlot(raffle.status === RaffleStatus.SoldOut)
 
   const remaining = raffle.totalShares - raffle.soldShares
+  const typedShares = Number(count)
+  const countBad = !Number.isInteger(typedShares) || typedShares < 1 || typedShares > remaining
   const now = Math.floor(Date.now() / 1000)
   const expired = now > Number(raffle.deadline) && raffle.status === RaffleStatus.Selling
   // Contract: TooEarly when slot <= eligible; first valid head is eligible + 1.
@@ -236,25 +238,31 @@ function SolanaRaffleActions({
             <button
               className="btn primary touch"
               type="button"
-              disabled={pending || balanceLow}
+              disabled={pending || balanceLow || countBad}
               onClick={() => void run('buy')}
             >
               {t('buy')}
             </button>
           </div>
-          <p className={`muted small${balanceLow ? ' warn-text' : ''}`}>
-            {t('buyCost', {
-              a: formatAmount(buyCost, payDecimals),
-              token: payToken,
-            })}
-            {balanceLow ? ` · ${t('buyBalanceLow')}` : null}
-          </p>
-          <SelloutOdds
-            totalShares={raffle.totalShares}
-            heldShares={heldShares}
-            count={count}
-            compact={compact}
-          />
+          {countBad ? (
+            <p className="muted small warn-text">{t('toastSharesLeft')}</p>
+          ) : (
+            <>
+              <p className={`muted small${balanceLow ? ' warn-text' : ''}`}>
+                {t('buyCost', {
+                  a: formatAmount(buyCost, payDecimals),
+                  token: payToken,
+                })}
+                {balanceLow ? ` · ${t('buyBalanceLow')}` : null}
+              </p>
+              <SelloutOdds
+                totalShares={raffle.totalShares}
+                heldShares={heldShares}
+                count={count}
+                compact={compact}
+              />
+            </>
+          )}
         </div>
       )}
 
@@ -398,6 +406,8 @@ function EvmRaffleActions({
   })
 
   const remaining = raffle.totalShares - raffle.soldShares
+  const typedShares = Number(count)
+  const countBad = !Number.isInteger(typedShares) || typedShares < 1 || typedShares > remaining
   const now = Math.floor(Date.now() / 1000)
   const expired = now > Number(raffle.deadline) && raffle.status === RaffleStatus.Selling
   const eligibleBlock = Number(raffle.soldOutBlock) + raffle.drawDelayBlocks
@@ -649,26 +659,35 @@ function EvmRaffleActions({
               className="btn primary touch"
               type="button"
               disabled={
-                isPending || balanceLow || (needsApprove && (allowance ?? BigInt(0)) < buyCost)
+                isPending ||
+                balanceLow ||
+                countBad ||
+                (needsApprove && (allowance ?? BigInt(0)) < buyCost)
               }
               onClick={buy}
             >
               {t('buy')}
             </button>
           </div>
-          <p className={`muted small${balanceLow ? ' warn-text' : ''}`}>
-            {t('buyCost', {
-              a: formatAmount(buyCost, payDecimals),
-              token: payToken,
-            })}
-            {balanceLow ? ` · ${t('buyBalanceLow')}` : null}
-          </p>
-          <SelloutOdds
-            totalShares={raffle.totalShares}
-            heldShares={heldShares}
-            count={count}
-            compact={compact}
-          />
+          {countBad ? (
+            <p className="muted small warn-text">{t('toastSharesLeft')}</p>
+          ) : (
+            <>
+              <p className={`muted small${balanceLow ? ' warn-text' : ''}`}>
+                {t('buyCost', {
+                  a: formatAmount(buyCost, payDecimals),
+                  token: payToken,
+                })}
+                {balanceLow ? ` · ${t('buyBalanceLow')}` : null}
+              </p>
+              <SelloutOdds
+                totalShares={raffle.totalShares}
+                heldShares={heldShares}
+                count={count}
+                compact={compact}
+              />
+            </>
+          )}
         </div>
       )}
 
